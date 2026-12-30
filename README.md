@@ -2,7 +2,7 @@
 
 **One Python API for 14 image watermarking methods.** Embed a message in an existing image with one of 11 post-hoc methods, or watermark an image during generation with one of 3 generative methods. Both workflows use the same `detect()` call.
 
-[한국어](README.ko.md) · [Quick start](#quick-start) · [Model catalog](#catalog) · [Reference results](#reference-results) · [VideoSeal setup](#videoseal-and-torchscript-backends) · [Generation](#generation) · [Test coverage](#test-coverage)
+[한국어](README.ko.md) · [Quick start](#quick-start) · [Model catalog](#catalog) · [Implementation sources](#implementation-sources) · [Reference results](#reference-results) · [VideoSeal setup](#videoseal-and-torchscript-backends) · [Generation](#generation) · [Test coverage](#test-coverage)
 
 ## Quick start
 
@@ -55,24 +55,34 @@ print(wmzoo.list_models("generative"))
 print(wmzoo.model_info("hidden").nbits)  # 48
 ```
 
-Install the extra in the last column with `python -m pip install -e '.[EXTRA]'`. Methods marked `seal` also require the [VideoSeal source checkout](#videoseal-and-torchscript-backends). The [test coverage](#test-coverage) section lists which methods have been checked with pretrained weights.
+Install the option in the **Extra** column with `python -m pip install -e '.[EXTRA]'`. Methods marked `seal` also require the [VideoSeal source checkout](#videoseal-and-torchscript-backends). The [test coverage](#test-coverage) section lists which methods have been checked with pretrained weights.
 
-| ID | Method | Default bits | Implementation | Extra |
-|---|---|---:|---|---|
-| `dwtdct` | DWT-DCT | 48 | invisible-watermark | dwt |
-| `dwtdctsvd` | DWT-DCT-SVD | 48 | invisible-watermark | dwt |
-| `rivagan` | RivaGAN | 32 | bundled ONNX | riva |
-| `hidden` | HiDDeN | 48 | TorchScript, retrained variant | seal |
-| `mbrs` | MBRS | 256 | TorchScript | seal |
-| `cin` | CIN | 30 | TorchScript | seal |
-| `trustmark` | TrustMark Q | 100 | TorchScript | seal |
-| `wam` | Watermark Anything | 32 | TorchScript, pooled logits | seal |
-| `videoseal` | VideoSeal 1.0 | 256 | VideoSeal card | seal |
-| `pixelseal` | PixelSeal | 256 | VideoSeal card | seal |
-| `chunkyseal` | ChunkySeal | 1024 | VideoSeal card | seal |
-| `treering` | Tree-Ring | 0 | SD reimplementation | sd |
-| `gaussian_shading` | Gaussian Shading | 256 | SD reimplementation, non-ChaCha | sd |
-| `guidance_vs` | Guidance Watermarking | 256 | SD reimplementation, fast variant with VideoSeal | sd,seal |
+| ID | Method | Default bits | Backend | Extra | Notes |
+|---|---|---:|---|---|---|
+| `dwtdct` | DWT-DCT | 48 | invisible-watermark | dwt | Third-party package |
+| `dwtdctsvd` | DWT-DCT-SVD | 48 | invisible-watermark | dwt | Third-party package |
+| `rivagan` | RivaGAN | 32 | bundled ONNX | riva | Third-party package |
+| `hidden` | HiDDeN | 48 | TorchScript, retrained variant | seal | Community export |
+| `mbrs` | MBRS | 256 | TorchScript | seal | Community export |
+| `cin` | CIN | 30 | TorchScript | seal | Community export |
+| `trustmark` | TrustMark Q | 100 | TorchScript | seal | Community export |
+| `wam` | Watermark Anything | 32 | TorchScript, pooled logits | seal | Community export |
+| `videoseal` | VideoSeal 1.0 | 256 | VideoSeal card | seal | Official |
+| `pixelseal` | PixelSeal | 256 | VideoSeal card | seal | Official |
+| `chunkyseal` | ChunkySeal | 1024 | VideoSeal card | seal | Official |
+| `treering` | Tree-Ring | 0 | SD reimplementation | sd | Reimplementation |
+| `gaussian_shading` | Gaussian Shading | 256 | SD reimplementation, non-ChaCha | sd | Reimplementation |
+| `guidance_vs` | Guidance Watermarking | 256 | SD reimplementation, fast variant with VideoSeal | sd,seal | Reimplementation |
+
+### Implementation sources
+
+The notes describe what `wmzoo.load()` uses by default. [Test coverage](#test-coverage) is tracked separately.
+
+- **Official** — WMZoo uses the authors’ [VideoSeal code, model cards and checkpoints](https://github.com/facebookresearch/videoseal/tree/f12875a9b5e711e0c6e2dc3a22aca18231ce4a1a) for VideoSeal, PixelSeal and ChunkySeal.
+- **Community export** — WMZoo loads the [community TorchScript exports linked by VideoSeal](https://github.com/facebookresearch/videoseal/blob/f12875a9b5e711e0c6e2dc3a22aca18231ce4a1a/docs/baselines.md#from-the-community). HiDDeN uses a 48-bit replica. The label refers to the exported files. The original weights may come from a different source.
+- **Third-party package** — [invisible-watermark 0.2.0](https://pypi.org/project/invisible-watermark/0.2.0/) supplies both DWT variants and the bundled RivaGAN ONNX models.
+- **Reimplementation** — WMZoo adapts the [RobustWatermarking implementations](https://github.com/Bosung-Yang/RobustWatermarking/tree/835eda53a8b7552baa2d90cafbbfd2d82836678d/wmbench/wmbench/methods). Guidance uses a reimplemented sampling procedure with the official VideoSeal decoder.
+
 
 ## Reference results
 
@@ -87,29 +97,29 @@ Bit accuracy and true positive rate (TPR) are percentages. Each detector uses a 
 
 The benchmark used 500 COCO val2017 images. PSNR and SSIM compare each marked image with its original. A dash (—) means the release contains no result for that method.
 
-| Model | PSNR (dB) | SSIM | Mean bit acc. | No edit TPR | Cut TPR | Mask TPR | Mean TPR |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `dwtdct` | 37.88 | 0.968 | 58.3 | 87.0 | 0.6 | 85.8 | 19.0 |
-| `dwtdctsvd` | — | — | — | — | — | — | — |
-| `rivagan` | — | — | — | — | — | — | — |
-| `hidden` | 30.63 | 0.818 | 88.0 | 100.0 | 100.0 | 100.0 | 92.8 |
-| `mbrs` | 46.11 | 0.994 | 60.6 | 100.0 | 0.6 | 100.0 | 39.0 |
-| `cin` | 45.03 | 0.992 | 71.0 | 100.0 | 0.6 | 100.0 | 45.3 |
-| `trustmark` | 42.45 | 0.990 | 81.6 | 100.0 | 21.4 | 100.0 | 72.4 |
-| `wam` | 38.89 | 0.977 | 91.7 | 100.0 | 100.0 | 100.0 | 91.8 |
-| `videoseal` | 44.99 | 0.994 | 84.2 | 100.0 | 87.8 | 88.8 | 81.3 |
-| `pixelseal` | 46.01 | 0.993 | 87.7 | 100.0 | 100.0 | 14.8 | 85.0 |
-| `chunkyseal` | — | — | — | — | — | — | — |
+| Model | PSNR (dB) | SSIM | Mean bit acc. | No edit TPR | Cut TPR | Mask TPR | Mean TPR | Notes |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `dwtdct` | 37.88 | 0.968 | 58.3 | 87.0 | 0.6 | 85.8 | 19.0 | Third-party package |
+| `dwtdctsvd` | — | — | — | — | — | — | — | Third-party package |
+| `rivagan` | — | — | — | — | — | — | — | Third-party package |
+| `hidden` | 30.63 | 0.818 | 88.0 | 100.0 | 100.0 | 100.0 | 92.8 | Community export |
+| `mbrs` | 46.11 | 0.994 | 60.6 | 100.0 | 0.6 | 100.0 | 39.0 | Community export |
+| `cin` | 45.03 | 0.992 | 71.0 | 100.0 | 0.6 | 100.0 | 45.3 | Community export |
+| `trustmark` | 42.45 | 0.990 | 81.6 | 100.0 | 21.4 | 100.0 | 72.4 | Community export |
+| `wam` | 38.89 | 0.977 | 91.7 | 100.0 | 100.0 | 100.0 | 91.8 | Community export |
+| `videoseal` | 44.99 | 0.994 | 84.2 | 100.0 | 87.8 | 88.8 | 81.3 | Official |
+| `pixelseal` | 46.01 | 0.993 | 87.7 | 100.0 | 100.0 | 14.8 | 85.0 | Official |
+| `chunkyseal` | — | — | — | — | — | — | — | Official |
 
 ### Generative methods
 
 Detection used 500 Stable Diffusion 2.1 image pairs. PSNR and SSIM used 100 pairs generated with the same prompt and seed. They measure how much generation changed, so compare them separately from post-hoc image quality. Tree-Ring carries no bits (N/A). The benchmark used `wm_scale=500` for Guidance, while WMZoo defaults to 250.
 
-| Model | PSNR (dB) | SSIM | Mean bit acc. | No edit TPR | Cut TPR | Mask TPR | Mean TPR |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `treering` | 15.84 | 0.548 | N/A | 100.0 | 19.2 | 100.0 | 72.4 |
-| `gaussian_shading` | 9.74 | 0.264 | 72.5 | 100.0 | 1.0 | 100.0 | 58.7 |
-| `guidance_vs` | 22.35 | 0.657 | 73.9 | 100.0 | 4.8 | 6.4 | 68.1 |
+| Model | PSNR (dB) | SSIM | Mean bit acc. | No edit TPR | Cut TPR | Mask TPR | Mean TPR | Notes |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `treering` | 15.84 | 0.548 | N/A | 100.0 | 19.2 | 100.0 | 72.4 | Reimplementation |
+| `gaussian_shading` | 9.74 | 0.264 | 72.5 | 100.0 | 1.0 | 100.0 | 58.7 | Reimplementation |
+| `guidance_vs` | 22.35 | 0.657 | 73.9 | 100.0 | 4.8 | 6.4 | 68.1 | Reimplementation |
 
 [Per-condition scores](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/joint_benchmark/summary.csv) · [147-condition means](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/joint_benchmark/table3_rows.csv) · [Image quality](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/baseline_and_repro/quality.csv) · [Protocol](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/README.md)
 

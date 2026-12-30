@@ -2,7 +2,7 @@
 
 **이미지 워터마킹 14가지 방식을 하나의 Python API로 사용합니다.** 기존 이미지에 워터마크를 삽입하는 11가지 방식과 이미지 생성 중에 삽입하는 3가지 방식을 제공합니다. 두 경우 모두 `detect()`로 결과를 확인합니다.
 
-[English](README.md) · [모델별 비트 수와 설치 옵션](README.md#catalog) · [모델별 결과](#모델별-결과) · [검증 범위](README.md#test-coverage)
+[English](README.md) · [모델별 비트 수와 설치 옵션](README.md#catalog) · [구현 출처](#구현-출처) · [모델별 결과](#모델별-결과) · [검증 범위](README.md#test-coverage)
 
 ## CPU에서 세 가지 방식 실행하기
 
@@ -45,15 +45,25 @@ python examples/roundtrip.py dwtdct rivagan --image photo.jpg --save-dir outputs
 
 ## 모델 선택하기
 
-| 용도 | 모델 ID | 설치 옵션 |
-|---|---|---|
-| 기존 이미지에 삽입 | `dwtdct`, `dwtdctsvd`, `rivagan` | `.[riva]` |
-| VideoSeal 기반 모델 | `videoseal`, `pixelseal`, `chunkyseal` | `.[seal]` |
-| TorchScript 모델 | `hidden`, `trustmark`, `wam`, `mbrs`, `cin` | `.[seal]` |
-| 생성 중 삽입 | `treering`, `gaussian_shading` | `.[sd]` |
-| VideoSeal 검출기를 이용한 생성 | `guidance_vs` | `.[sd,seal]` |
+| 용도 | 모델 ID | 설치 옵션 | 비고 |
+|---|---|---|---|
+| 기존 이미지에 삽입 | `dwtdct`, `dwtdctsvd`, `rivagan` | `.[riva]` | 외부 패키지 |
+| VideoSeal 기반 모델 | `videoseal`, `pixelseal`, `chunkyseal` | `.[seal]` | 공식 구현 |
+| TorchScript 모델 | `hidden`, `trustmark`, `wam`, `mbrs`, `cin` | `.[seal]` | 커뮤니티 변환본 |
+| 생성 중 삽입 | `treering`, `gaussian_shading` | `.[sd]` | 재구현 |
+| VideoSeal 검출기를 이용한 생성 | `guidance_vs` | `.[sd,seal]` | 재구현 |
 
 `seal` 옵션을 사용하는 모델은 [VideoSeal 소스 설정](README.md#videoseal-and-torchscript-backends)이 한 번 필요합니다. 설정한 뒤에는 `wmzoo.load("hidden")`처럼 이름으로 불러옵니다. 첫 실행 시 필요한 가중치를 받습니다. VideoSeal도 이 패키지에서는 이미지 한 장씩 처리합니다.
+
+### 구현 출처
+
+비고는 `wmzoo.load()`가 기본으로 사용하는 코드와 모델 파일의 출처를 나타냅니다. [실행 검증 범위](README.md#test-coverage)는 별도로 표시합니다.
+
+- **공식 구현** — VideoSeal, PixelSeal, ChunkySeal은 [저자들이 공개한 코드와 모델 카드, 체크포인트](https://github.com/facebookresearch/videoseal/tree/f12875a9b5e711e0c6e2dc3a22aca18231ce4a1a)를 사용합니다.
+- **커뮤니티 변환본** — [VideoSeal 문서에서 안내하는 커뮤니티 배포본](https://github.com/facebookresearch/videoseal/blob/f12875a9b5e711e0c6e2dc3a22aca18231ce4a1a/docs/baselines.md#from-the-community)을 TorchScript 형식으로 불러옵니다. HiDDeN은 48비트로 재학습한 버전입니다. 이 분류는 배포 파일의 출처를 가리키며 원본 가중치의 학습 주체와는 별개입니다.
+- **외부 패키지** — [invisible-watermark 0.2.0](https://pypi.org/project/invisible-watermark/0.2.0/)의 DWT 구현 두 가지와 패키지에 포함된 RivaGAN ONNX 모델을 사용합니다.
+- **재구현** — [RobustWatermarking의 재구현 코드](https://github.com/Bosung-Yang/RobustWatermarking/tree/835eda53a8b7552baa2d90cafbbfd2d82836678d/wmbench/wmbench/methods)를 사용합니다. Guidance는 생성 과정을 재구현하고 검출기에는 공식 VideoSeal 모델을 사용합니다.
+
 
 ## 모델별 결과
 
@@ -68,29 +78,29 @@ python examples/roundtrip.py dwtdct rivagan --image photo.jpg --save-dir outputs
 
 COCO val2017 이미지 500장을 사용했습니다. PSNR과 SSIM은 워터마크를 넣은 이미지와 원본을 비교한 값입니다. 대시(—)는 공개 실험에 결과가 없는 경우입니다.
 
-| 모델 | PSNR (dB) | SSIM | 평균 비트 정확도 | 무편집 TPR | 잘라내기 TPR | 검은 마스크 TPR | 평균 TPR |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `dwtdct` | 37.88 | 0.968 | 58.3 | 87.0 | 0.6 | 85.8 | 19.0 |
-| `dwtdctsvd` | — | — | — | — | — | — | — |
-| `rivagan` | — | — | — | — | — | — | — |
-| `hidden` | 30.63 | 0.818 | 88.0 | 100.0 | 100.0 | 100.0 | 92.8 |
-| `mbrs` | 46.11 | 0.994 | 60.6 | 100.0 | 0.6 | 100.0 | 39.0 |
-| `cin` | 45.03 | 0.992 | 71.0 | 100.0 | 0.6 | 100.0 | 45.3 |
-| `trustmark` | 42.45 | 0.990 | 81.6 | 100.0 | 21.4 | 100.0 | 72.4 |
-| `wam` | 38.89 | 0.977 | 91.7 | 100.0 | 100.0 | 100.0 | 91.8 |
-| `videoseal` | 44.99 | 0.994 | 84.2 | 100.0 | 87.8 | 88.8 | 81.3 |
-| `pixelseal` | 46.01 | 0.993 | 87.7 | 100.0 | 100.0 | 14.8 | 85.0 |
-| `chunkyseal` | — | — | — | — | — | — | — |
+| 모델 | PSNR (dB) | SSIM | 평균 비트 정확도 | 무편집 TPR | 잘라내기 TPR | 검은 마스크 TPR | 평균 TPR | 비고 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `dwtdct` | 37.88 | 0.968 | 58.3 | 87.0 | 0.6 | 85.8 | 19.0 | 외부 패키지 |
+| `dwtdctsvd` | — | — | — | — | — | — | — | 외부 패키지 |
+| `rivagan` | — | — | — | — | — | — | — | 외부 패키지 |
+| `hidden` | 30.63 | 0.818 | 88.0 | 100.0 | 100.0 | 100.0 | 92.8 | 커뮤니티 변환본 |
+| `mbrs` | 46.11 | 0.994 | 60.6 | 100.0 | 0.6 | 100.0 | 39.0 | 커뮤니티 변환본 |
+| `cin` | 45.03 | 0.992 | 71.0 | 100.0 | 0.6 | 100.0 | 45.3 | 커뮤니티 변환본 |
+| `trustmark` | 42.45 | 0.990 | 81.6 | 100.0 | 21.4 | 100.0 | 72.4 | 커뮤니티 변환본 |
+| `wam` | 38.89 | 0.977 | 91.7 | 100.0 | 100.0 | 100.0 | 91.8 | 커뮤니티 변환본 |
+| `videoseal` | 44.99 | 0.994 | 84.2 | 100.0 | 87.8 | 88.8 | 81.3 | 공식 구현 |
+| `pixelseal` | 46.01 | 0.993 | 87.7 | 100.0 | 100.0 | 14.8 | 85.0 | 공식 구현 |
+| `chunkyseal` | — | — | — | — | — | — | — | 공식 구현 |
 
 ### 생성 중 삽입하는 방식
 
 검출에는 Stable Diffusion 2.1 이미지 500쌍을 사용했습니다. PSNR과 SSIM은 프롬프트와 시드가 같은 100쌍에서 계산했습니다. 생성 결과 자체가 얼마나 바뀌었는지 나타내므로 위 표의 화질 수치와 분리해 해석하세요. Tree-Ring은 메시지가 없어 비트 정확도가 적용되지 않습니다(N/A). Guidance의 `wm_scale`은 공개 실험에서 500, WMZoo 기본값은 250입니다.
 
-| 모델 | PSNR (dB) | SSIM | 평균 비트 정확도 | 무편집 TPR | 잘라내기 TPR | 검은 마스크 TPR | 평균 TPR |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `treering` | 15.84 | 0.548 | N/A | 100.0 | 19.2 | 100.0 | 72.4 |
-| `gaussian_shading` | 9.74 | 0.264 | 72.5 | 100.0 | 1.0 | 100.0 | 58.7 |
-| `guidance_vs` | 22.35 | 0.657 | 73.9 | 100.0 | 4.8 | 6.4 | 68.1 |
+| 모델 | PSNR (dB) | SSIM | 평균 비트 정확도 | 무편집 TPR | 잘라내기 TPR | 검은 마스크 TPR | 평균 TPR | 비고 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `treering` | 15.84 | 0.548 | N/A | 100.0 | 19.2 | 100.0 | 72.4 | 재구현 |
+| `gaussian_shading` | 9.74 | 0.264 | 72.5 | 100.0 | 1.0 | 100.0 | 58.7 | 재구현 |
+| `guidance_vs` | 22.35 | 0.657 | 73.9 | 100.0 | 4.8 | 6.4 | 68.1 | 재구현 |
 
 [조건별 검출률](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/joint_benchmark/summary.csv) · [공통 147개 조건 평균](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/joint_benchmark/table3_rows.csv) · [화질](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/baseline_and_repro/quality.csv) · [평가 방법](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/README.md)
 
