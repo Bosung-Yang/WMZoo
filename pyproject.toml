@@ -12,6 +12,8 @@ license = {file = "LICENSE"}
 dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
+attacks = ["Pillow>=9.1", "opencv-python>=4.7"]
+codecs = ["av>=14"]
 dwt = ["invisible-watermark==0.2.0"]
 riva = ["invisible-watermark==0.2.0", "onnxruntime>=1.16"]
 seal = [

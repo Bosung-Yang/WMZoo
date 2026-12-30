@@ -2,7 +2,7 @@
 
 **이미지 워터마킹 14가지 방식을 하나의 Python API로 사용합니다.** 기존 이미지에 워터마크를 삽입하는 11가지 방식과 이미지 생성 중에 삽입하는 3가지 방식을 제공합니다. 두 경우 모두 `detect()`로 결과를 확인합니다.
 
-[English](README.md) · [모델별 비트 수와 설치 옵션](README.md#catalog) · [구현 출처](#구현-출처) · [모델별 결과](#모델별-결과) · [검증 범위](README.md#test-coverage)
+[English](README.md) · [왜곡 시뮬레이션](docs/distortions.md) · [모델별 비트 수와 설치 옵션](README.md#catalog) · [구현 출처](#구현-출처) · [모델별 결과](#모델별-결과) · [검증 범위](README.md#test-coverage)
 
 ## CPU에서 세 가지 방식 실행하기
 
@@ -42,6 +42,32 @@ for name in ["dwtdct", "dwtdctsvd", "rivagan"]:
 ```bash
 python examples/roundtrip.py dwtdct rivagan --image photo.jpg --save-dir outputs
 ```
+
+## 삽입 → 왜곡 → 검출
+
+`python -m pip install -e '.[riva,attacks]'`로 설치하고 위에서 읽은 RGB 이미지로 실행하세요.
+
+```python
+model = wmzoo.load("rivagan")
+msg = model.random_message(seed=7)
+marked = model.embed(rgb, msg)
+received = wmzoo.attack(marked, "jpeg", quality=50)
+print(model.detect(received).bit_accuracy(msg))
+
+chain = [{"name": "jpeg", "quality": 80}, {"name": "gaussian_noise", "sigma": 5}]
+received = wmzoo.attack(marked, chain, seed=42)
+print(model.detect(received).bit_accuracy(msg))
+```
+
+리스트를 전달하면 앞 단계의 출력에 다음 왜곡을 적용합니다. 각각의 왜곡을 따로 비교하려면 아래처럼 같은 워터마크 이미지에서 매번 시작하세요.
+
+```python
+for case in wmzoo.attack_preset("quick"):
+    received = wmzoo.attack(marked, case, seed=42)
+    print(case, model.detect(received).bit_accuracy(msg))
+```
+
+`python examples/distort.py rivagan --preset quick`으로도 실행할 수 있습니다. `wmzoo.list_attacks()`와 `wmzoo.list_presets()`로 목록을 확인하세요. [왜곡별 파라미터와 논문 출처](docs/distortions.md)에 연산별 단위와 근사 방식, 추가 설치 옵션을 정리했습니다. 프리셋은 논문에서 선택한 왜곡을 시뮬레이션하며 전체 실험과 수치가 일치한다고 보장하지 않습니다.
 
 ## 모델 선택하기
 

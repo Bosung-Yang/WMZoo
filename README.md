@@ -2,7 +2,7 @@
 
 **One Python API for 14 image watermarking methods.** Embed a message in an existing image with one of 11 post-hoc methods, or watermark an image during generation with one of 3 generative methods. Both workflows use the same `detect()` call.
 
-[한국어](README.ko.md) · [Quick start](#quick-start) · [Model catalog](#catalog) · [Implementation sources](#implementation-sources) · [Reference results](#reference-results) · [VideoSeal setup](#videoseal-and-torchscript-backends) · [Generation](#generation) · [Test coverage](#test-coverage)
+[한국어](README.ko.md) · [Quick start](#quick-start) · [Distortions](docs/distortions.md) · [Model catalog](#catalog) · [Implementation sources](#implementation-sources) · [Reference results](#reference-results) · [VideoSeal setup](#videoseal-and-torchscript-backends) · [Generation](#generation) · [Test coverage](#test-coverage)
 
 ## Quick start
 
@@ -42,6 +42,24 @@ python examples/roundtrip.py dwtdct rivagan --image photo.jpg --save-dir outputs
 ```
 
 Each method writes a PNG and a matching `.npy` file. Running it again overwrites files with the same names.
+
+## Embed → attack → detect
+
+Install `python -m pip install -e '.[riva,attacks]'`. Use the RGB image above to test a single distortion or a sequence in order.
+
+```python
+model = wmzoo.load("rivagan")
+msg = model.random_message(seed=7)
+marked = model.embed(rgb, msg)
+received = wmzoo.attack(marked, "jpeg", quality=50)
+print(model.detect(received).bit_accuracy(msg))
+
+chain = [{"name": "jpeg", "quality": 80}, {"name": "gaussian_noise", "sigma": 5}]
+received = wmzoo.attack(marked, chain, seed=42)
+print(model.detect(received).bit_accuracy(msg))
+```
+
+Compare independent trials with `python examples/distort.py rivagan --preset quick`. Each trial starts from the same marked image. See the [distortion reference](docs/distortions.md) for all operations, paper-inspired presets, optional dependencies and simulation limits.
 
 ## Catalog
 
@@ -186,6 +204,8 @@ python -m unittest discover -s tests -v
 WMZOO_TEST_MODELS=dwtdct,dwtdctsvd,rivagan,hidden python -m unittest discover -s tests -v
 WMZOO_TEST_SD=1 python -m unittest discover -s tests -v
 ```
+
+To include distortion and codec tests, install `.[attacks,codecs]` and run `WMZOO_TEST_ATTACKS=1 WMZOO_TEST_CODECS=1 python -m unittest discover -s tests -v`.
 
 ## Contributing a method
 

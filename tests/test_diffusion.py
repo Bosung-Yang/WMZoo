@@ -56,6 +56,10 @@ class DiffusionTests(unittest.TestCase):
                 self.assertEqual(marked.shape, (32, 32, 3))
                 self.assertEqual(marked.dtype, np.uint8)
                 self.assertFalse(np.array_equal(marked, clean))
+                for op in ("vae", "regeneration"):
+                    a = wmzoo.attack(marked, op, backbone=model.sd, seed=4)
+                    self.assertEqual(a.shape, marked.shape)
+                    np.testing.assert_array_equal(a, wmzoo.attack(marked, op, backbone=model.sd, seed=4))
                 result = model.detect(marked)
                 if model.nbits:
                     self.assertEqual(result.bits.shape, msg.shape)
