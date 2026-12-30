@@ -6,20 +6,26 @@
 
 ## Quick start
 
-With Python 3.10 or newer, run three methods on CPU. The example creates its own input image. You don't need a dataset, GPU or separate checkpoint download.
+Install WMZoo directly from GitHub with Python 3.10+ and Git. The base package requires only NumPy. The second command lists all 14 methods without downloading weights.
 
 ```bash
-git clone https://github.com/Bosung-Yang/WMZoo.git
-cd WMZoo
-python -m pip install -e '.[riva]'
-python examples/roundtrip.py dwtdct dwtdctsvd rivagan
+python -m pip install git+https://github.com/Bosung-Yang/WMZoo.git
+python -m wmzoo
 ```
 
-The `riva` extra installs ONNX Runtime and `invisible-watermark`, which includes both DWT methods and the RivaGAN weights. The latter package also installs PyTorch.
+### Run three methods on CPU
+
+This command installs WMZoo with the dependencies for DWT-DCT, DWT-DCT-SVD, RivaGAN and the image distortions below.
+
+```bash
+python -m pip install "wmzoo[riva,attacks] @ git+https://github.com/Bosung-Yang/WMZoo.git"
+```
+
+The `riva` extra installs PyTorch, ONNX Runtime and `invisible-watermark`, which includes both DWT methods and the RivaGAN weights. The `attacks` extra adds Pillow and OpenCV.
 
 ### Use your own image
 
-Change the model ID to switch methods. Each model provides a message generator that matches its payload size.
+Use a local `photo.jpg` with at least 65,536 pixels. Each model generates a message that matches its payload size.
 
 ```python
 import numpy as np
@@ -35,7 +41,17 @@ for name in ["dwtdct", "dwtdctsvd", "rivagan"]:
     print(name, model.nbits, result.bit_accuracy(message))
 ```
 
-To save the marked images and their reference messages, run the same experiment from the command line.
+### Run the example scripts
+
+After installing the extras above, clone the repository to get the `examples/` scripts. Run them from the repository root. This first example creates its own input image.
+
+```bash
+git clone https://github.com/Bosung-Yang/WMZoo.git
+cd WMZoo
+python examples/roundtrip.py dwtdct dwtdctsvd rivagan
+```
+
+To save the marked images and their reference messages for your own photo, run the following command.
 
 ```bash
 python examples/roundtrip.py dwtdct rivagan --image photo.jpg --save-dir outputs
@@ -45,7 +61,7 @@ Each method writes a PNG and a matching `.npy` file. Running it again overwrites
 
 ## Embed → attack → detect
 
-Install `python -m pip install -e '.[riva,attacks]'`. Use the RGB image above to test a single distortion or a sequence in order.
+With the [CPU extras](#run-three-methods-on-cpu) installed, use the RGB image above to test one distortion or a sequence.
 
 ```python
 model = wmzoo.load("rivagan")
@@ -59,11 +75,11 @@ received = wmzoo.attack(marked, chain, seed=42)
 print(model.detect(received).bit_accuracy(msg))
 ```
 
-Compare independent trials with `python examples/distort.py rivagan --preset quick`. Each trial starts from the same marked image. See the [distortion reference](docs/distortions.md) for all operations, paper-inspired presets, optional dependencies and simulation limits.
+From the [cloned repository](#run-the-example-scripts), compare independent trials with `python examples/distort.py rivagan --preset quick`. Each trial starts from the same marked image. See the [distortion reference](docs/distortions.md) for all operations, paper-inspired presets, optional dependencies and simulation limits.
 
 ## Catalog
 
-For discovery alone, run `python -m pip install .` from the checkout, then `python -m wmzoo`. Listing models requires only NumPy and never downloads weights.
+The [base install](#quick-start) also lets you explore the catalog from Python.
 
 ```python
 import wmzoo
@@ -73,7 +89,7 @@ print(wmzoo.list_models("generative"))
 print(wmzoo.model_info("hidden").nbits)  # 48
 ```
 
-Install the option in the **Extra** column with `python -m pip install -e '.[EXTRA]'`. Methods marked `seal` also require the [VideoSeal source checkout](#videoseal-and-torchscript-backends). The [test coverage](#test-coverage) section lists which methods have been checked with pretrained weights.
+Replace `riva,attacks` in the [CPU install command](#run-three-methods-on-cpu) with the value in the **Extra** column for your method. Methods marked `seal` also require the [VideoSeal source checkout](#videoseal-and-torchscript-backends). The [test coverage](#test-coverage) section lists which methods have been checked with pretrained weights.
 
 **Official** links point to the paper authors’ repositories. The Notes column identifies the implementation loaded by WMZoo. For both DWT variants, the papers give background on the techniques. See the [package documentation](https://github.com/ShieldMnt/invisible-watermark/wiki/Frequency-Methods) for the specific algorithms used here.
 
@@ -160,20 +176,25 @@ VideoSeal adapters process individual images. Use lossless PNGs for a first roun
 Install the extra and put the [VideoSeal source](https://github.com/facebookresearch/videoseal) in the default location once. The checkout supplies model definitions and configuration files. Use a trusted checkout.
 
 ```bash
-python -m pip install -e '.[seal]'
+python -m pip install "wmzoo[seal] @ git+https://github.com/Bosung-Yang/WMZoo.git"
 git clone --filter=blob:none --sparse https://github.com/facebookresearch/videoseal.git ~/.cache/wmzoo/videoseal
 git -C ~/.cache/wmzoo/videoseal sparse-checkout set videoseal configs
 git -C ~/.cache/wmzoo/videoseal checkout f12875a9b5e711e0c6e2dc3a22aca18231ce4a1a
-python examples/roundtrip.py hidden
 ```
 
-Now use `wmzoo.load("hidden", device="cpu")` or `wmzoo.load("pixelseal")`. PyTorch models default to CUDA when available, otherwise CPU. On first use, card weights come from the card URL and TorchScript models fetch only their encoder and decoder from [the pinned exports](https://huggingface.co/tangtianzhong/img-wm-torchscript/tree/845dc751783db2a03a4b14ea600b0a4a9aba89aa).
+Now use `wmzoo.load("hidden", device="cpu")` or `wmzoo.load("pixelseal")`. From the [cloned repository](#run-the-example-scripts), try `python examples/roundtrip.py hidden`. PyTorch models default to CUDA when available, otherwise CPU. On first use, card weights come from the card URL and TorchScript models fetch only their encoder and decoder from [the pinned exports](https://huggingface.co/tangtianzhong/img-wm-torchscript/tree/845dc751783db2a03a4b14ea600b0a4a9aba89aa).
 
 Already have the code or weights? Set `WMZOO_VIDEOSEAL_DIR` to the repository root, or pass `repo_dir=` and `cache_dir=` to `load`. Defaults are `$WMZOO_HOME/videoseal` and `$WMZOO_HOME/weights` under `~/.cache/wmzoo`. Restart Python before switching VideoSeal checkouts.
 
 ## Generation
 
-Install with `python -m pip install -e '.[sd]'`. Guidance also needs the VideoSeal setup and both extras `.[sd,seal]`. The default backbone is `sd2-community/stable-diffusion-2-1-base`. First use may download several GB via Diffusers. To use local weights, pass `model_id="/path/to/diffusers-pipeline"`. These adapters use a custom DDIM loop without an image safety filter.
+For Tree-Ring and Gaussian Shading, install the `sd` extra.
+
+```bash
+python -m pip install "wmzoo[sd] @ git+https://github.com/Bosung-Yang/WMZoo.git"
+```
+
+For Guidance, replace `[sd]` with `[sd,seal]` and complete the [VideoSeal setup](#videoseal-and-torchscript-backends). The default backbone is `sd2-community/stable-diffusion-2-1-base`. First use may download several GB via Diffusers. To use local weights, pass `model_id="/path/to/diffusers-pipeline"`. These adapters use a custom DDIM loop without an image safety filter.
 
 ```python
 import wmzoo
@@ -197,7 +218,7 @@ Keep the same model and key settings for detection. Methods with matching backbo
 | Tree-Ring, Gaussian Shading, Guidance Watermarking | Generation and detection with a tiny randomly initialized diffusion pipeline and, for Guidance, a randomly initialized VideoSeal decoder |
 | TrustMark, WAM, MBRS, CIN | Loader routing only. Pretrained inference remains unverified. |
 
-Run the first command for offline API tests. The second also exercises the three CPU examples and HiDDeN after the VideoSeal setup. The third requires the `sd` extra and creates a small local model.
+From the [cloned repository](#run-the-example-scripts), run the first command for offline API tests. The second also exercises the three CPU examples and HiDDeN after the VideoSeal setup. The third requires the `sd` extra and creates a small local model.
 
 ```bash
 python -m unittest discover -s tests -v
@@ -205,7 +226,7 @@ WMZOO_TEST_MODELS=dwtdct,dwtdctsvd,rivagan,hidden python -m unittest discover -s
 WMZOO_TEST_SD=1 python -m unittest discover -s tests -v
 ```
 
-To include distortion and codec tests, install `.[attacks,codecs]` and run `WMZOO_TEST_ATTACKS=1 WMZOO_TEST_CODECS=1 python -m unittest discover -s tests -v`.
+To include distortion and codec tests, run `python -m pip install -e ".[attacks,codecs]"` and then `WMZOO_TEST_ATTACKS=1 WMZOO_TEST_CODECS=1 python -m unittest discover -s tests -v`.
 
 ## Contributing a method
 

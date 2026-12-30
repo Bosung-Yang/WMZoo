@@ -2,20 +2,26 @@
 
 **이미지 워터마킹 14가지 방식을 하나의 Python API로 사용합니다.** 기존 이미지에 워터마크를 삽입하는 11가지 방식과 이미지 생성 중에 삽입하는 3가지 방식을 제공합니다. 두 경우 모두 `detect()`로 결과를 확인합니다.
 
-[English](README.md) · [왜곡 시뮬레이션](docs/distortions.md) · [모델별 비트 수와 설치 옵션](README.md#catalog) · [구현 출처](#구현-출처) · [모델별 결과](#모델별-결과) · [검증 범위](README.md#test-coverage)
+[English](README.md) · [왜곡 시뮬레이션](docs/distortions.md) · [모델별 비트 수와 설치 옵션](#모델-선택하기) · [구현 출처](#구현-출처) · [모델별 결과](#모델별-결과) · [검증 범위](README.md#test-coverage)
+
+## GitHub에서 바로 설치하기
+
+Python 3.10 이상과 Git이 필요합니다. 기본 패키지는 NumPy만 설치합니다. 두 번째 명령으로 가중치를 내려받지 않고 14개 모델의 목록을 확인할 수 있습니다.
+
+```bash
+python -m pip install git+https://github.com/Bosung-Yang/WMZoo.git
+python -m wmzoo
+```
 
 ## CPU에서 세 가지 방식 실행하기
 
-Python 3.10 이상에서 다음 명령을 실행하세요. 예제가 입력 이미지를 만들기 때문에 사진이나 데이터셋을 미리 준비할 필요가 없습니다. `riva` 옵션은 PyTorch와 ONNX Runtime을 설치하며, RivaGAN 가중치는 패키지에 들어 있습니다.
+다음 명령으로 WMZoo와 함께 DWT-DCT, DWT-DCT-SVD, RivaGAN 및 아래 왜곡 예제에 필요한 패키지를 설치하세요.
 
 ```bash
-git clone https://github.com/Bosung-Yang/WMZoo.git
-cd WMZoo
-python -m pip install -e '.[riva]'
-python examples/roundtrip.py dwtdct dwtdctsvd rivagan
+python -m pip install "wmzoo[riva,attacks] @ git+https://github.com/Bosung-Yang/WMZoo.git"
 ```
 
-목록만 확인하려면 저장소에서 `python -m pip install .`을 실행한 다음 `python -m wmzoo`를 입력하세요. 모델 목록을 조회할 때는 가중치를 받지 않습니다.
+`riva` 옵션은 PyTorch, ONNX Runtime과 `invisible-watermark`를 설치합니다. 이 패키지에 두 가지 DWT 방식과 RivaGAN 가중치가 들어 있습니다. `attacks` 옵션은 Pillow와 OpenCV를 설치합니다.
 
 ## 내 사진에 워터마크 넣기
 
@@ -37,7 +43,17 @@ for name in ["dwtdct", "dwtdctsvd", "rivagan"]:
 - 직접 메시지를 지정하려면 길이가 `model.nbits`인 0과 1의 배열을 넣으세요.
 - `result.bits`는 복원한 메시지입니다. `result.bit_accuracy(message)`는 원래 메시지와 일치하는 비트의 비율입니다. 사진 한 장의 복원율로 모델 순위나 워터마크 존재 여부를 판단할 수는 없습니다.
 
-결과를 저장하려면 아래 명령을 실행하세요. 모델마다 PNG 이미지와 원래 메시지가 담긴 `.npy` 파일을 만듭니다. 같은 이름의 파일은 덮어씁니다.
+### 예제 스크립트 실행하기
+
+위 옵션을 설치한 뒤 `examples/`의 스크립트를 사용하려면 저장소를 복제하세요. 첫 예제는 입력 이미지를 직접 만듭니다.
+
+```bash
+git clone https://github.com/Bosung-Yang/WMZoo.git
+cd WMZoo
+python examples/roundtrip.py dwtdct dwtdctsvd rivagan
+```
+
+내 사진으로 결과를 저장하려면 저장소 루트에서 아래 명령을 실행하세요. 모델마다 PNG 이미지와 원래 메시지가 담긴 `.npy` 파일을 만듭니다. 같은 이름의 파일은 덮어씁니다.
 
 ```bash
 python examples/roundtrip.py dwtdct rivagan --image photo.jpg --save-dir outputs
@@ -45,7 +61,7 @@ python examples/roundtrip.py dwtdct rivagan --image photo.jpg --save-dir outputs
 
 ## 삽입 → 왜곡 → 검출
 
-`python -m pip install -e '.[riva,attacks]'`로 설치하고 위에서 읽은 RGB 이미지로 실행하세요.
+[CPU 예제의 설치 옵션](#cpu에서-세-가지-방식-실행하기)을 사용했다면 위에서 읽은 RGB 이미지로 바로 실행할 수 있습니다.
 
 ```python
 model = wmzoo.load("rivagan")
@@ -67,28 +83,30 @@ for case in wmzoo.attack_preset("quick"):
     print(case, model.detect(received).bit_accuracy(msg))
 ```
 
-`python examples/distort.py rivagan --preset quick`으로도 실행할 수 있습니다. `wmzoo.list_attacks()`와 `wmzoo.list_presets()`로 목록을 확인하세요. [왜곡별 파라미터와 논문 출처](docs/distortions.md)에 연산별 단위와 근사 방식, 추가 설치 옵션을 정리했습니다. 프리셋은 논문에서 선택한 왜곡을 시뮬레이션하며 전체 실험과 수치가 일치한다고 보장하지 않습니다.
+[저장소를 복제했다면](#예제-스크립트-실행하기) `python examples/distort.py rivagan --preset quick`으로도 실행할 수 있습니다. `wmzoo.list_attacks()`와 `wmzoo.list_presets()`로 목록을 확인하세요. [왜곡별 파라미터와 논문 출처](docs/distortions.md)에 연산별 단위와 근사 방식, 추가 설치 옵션을 정리했습니다. 프리셋은 논문에서 선택한 왜곡을 시뮬레이션하며 전체 실험과 수치가 일치한다고 보장하지 않습니다.
 
 ## 모델 선택하기
+
+[CPU 예제 설치 명령](#cpu에서-세-가지-방식-실행하기)의 `riva,attacks`를 표의 **설치 옵션** 값으로 바꾸면 원하는 모델의 의존성을 설치할 수 있습니다.
 
 **공식** 링크는 논문 저자의 저장소로 연결됩니다. WMZoo가 사용하는 구현은 비고에서 확인하세요. DWT 두 방식은 특정 논문과 코드의 일치 여부를 확인하기 어려워 관련 논문과 실제 사용한 [패키지의 구현 설명](https://github.com/ShieldMnt/invisible-watermark/wiki/Frequency-Methods)을 함께 안내합니다.
 
 | 모델 ID | 방식 | 기본 비트 수 | 설치 옵션 | 비고 | 논문 | GitHub |
 |---|---|---:|---|---|---|---|
-| `dwtdct` | DWT-DCT | 48 | `.[dwt]` | 외부 패키지 | [관련 논문][dwtdct-paper] | [패키지][dwtdct-github] |
-| `dwtdctsvd` | DWT-DCT-SVD | 48 | `.[dwt]` | 외부 패키지 | [관련 논문][dwtdctsvd-paper] | [패키지][dwtdctsvd-github] |
-| `rivagan` | RivaGAN | 32 | `.[riva]` | 외부 패키지 | [arXiv][rivagan-paper] | [공식][rivagan-github] |
-| `hidden` | HiDDeN | 48 | `.[seal]` | 커뮤니티 변환본 | [arXiv][hidden-paper] | [공식][hidden-github] |
-| `mbrs` | MBRS | 256 | `.[seal]` | 커뮤니티 변환본 | [arXiv][mbrs-paper] | [공식][mbrs-github] |
-| `cin` | CIN | 30 | `.[seal]` | 커뮤니티 변환본 | [arXiv][cin-paper] | [공식][cin-github] |
-| `trustmark` | TrustMark Q | 100 | `.[seal]` | 커뮤니티 변환본 | [arXiv][trustmark-paper] | [공식][trustmark-github] |
-| `wam` | Watermark Anything | 32 | `.[seal]` | 커뮤니티 변환본 | [arXiv][wam-paper] | [공식][wam-github] |
-| `videoseal` | VideoSeal 1.0 | 256 | `.[seal]` | 공식 구현 | [arXiv][videoseal-paper] | [공식][videoseal-github] |
-| `pixelseal` | PixelSeal | 256 | `.[seal]` | 공식 구현 | [arXiv][pixelseal-paper] | [공식][pixelseal-github] |
-| `chunkyseal` | ChunkySeal | 1024 | `.[seal]` | 공식 구현 | [arXiv][chunkyseal-paper] | [공식][chunkyseal-github] |
-| `treering` | Tree-Ring | 0 | `.[sd]` | 재구현 | [arXiv][treering-paper] | [공식][treering-github] |
-| `gaussian_shading` | Gaussian Shading | 256 | `.[sd]` | 재구현 | [arXiv][gaussian_shading-paper] | [공식][gaussian_shading-github] |
-| `guidance_vs` | Guidance Watermarking | 256 | `.[sd,seal]` | 재구현 | [arXiv][guidance_vs-paper] | [공식][guidance_vs-github] |
+| `dwtdct` | DWT-DCT | 48 | `dwt` | 외부 패키지 | [관련 논문][dwtdct-paper] | [패키지][dwtdct-github] |
+| `dwtdctsvd` | DWT-DCT-SVD | 48 | `dwt` | 외부 패키지 | [관련 논문][dwtdctsvd-paper] | [패키지][dwtdctsvd-github] |
+| `rivagan` | RivaGAN | 32 | `riva` | 외부 패키지 | [arXiv][rivagan-paper] | [공식][rivagan-github] |
+| `hidden` | HiDDeN | 48 | `seal` | 커뮤니티 변환본 | [arXiv][hidden-paper] | [공식][hidden-github] |
+| `mbrs` | MBRS | 256 | `seal` | 커뮤니티 변환본 | [arXiv][mbrs-paper] | [공식][mbrs-github] |
+| `cin` | CIN | 30 | `seal` | 커뮤니티 변환본 | [arXiv][cin-paper] | [공식][cin-github] |
+| `trustmark` | TrustMark Q | 100 | `seal` | 커뮤니티 변환본 | [arXiv][trustmark-paper] | [공식][trustmark-github] |
+| `wam` | Watermark Anything | 32 | `seal` | 커뮤니티 변환본 | [arXiv][wam-paper] | [공식][wam-github] |
+| `videoseal` | VideoSeal 1.0 | 256 | `seal` | 공식 구현 | [arXiv][videoseal-paper] | [공식][videoseal-github] |
+| `pixelseal` | PixelSeal | 256 | `seal` | 공식 구현 | [arXiv][pixelseal-paper] | [공식][pixelseal-github] |
+| `chunkyseal` | ChunkySeal | 1024 | `seal` | 공식 구현 | [arXiv][chunkyseal-paper] | [공식][chunkyseal-github] |
+| `treering` | Tree-Ring | 0 | `sd` | 재구현 | [arXiv][treering-paper] | [공식][treering-github] |
+| `gaussian_shading` | Gaussian Shading | 256 | `sd` | 재구현 | [arXiv][gaussian_shading-paper] | [공식][gaussian_shading-github] |
+| `guidance_vs` | Guidance Watermarking | 256 | `sd,seal` | 재구현 | [arXiv][guidance_vs-paper] | [공식][guidance_vs-github] |
 
 `seal` 옵션을 사용하는 모델은 [VideoSeal 소스 설정](README.md#videoseal-and-torchscript-backends)이 한 번 필요합니다. 설정한 뒤에는 `wmzoo.load("hidden")`처럼 이름으로 불러옵니다. 첫 실행 시 필요한 가중치를 받습니다. VideoSeal도 이 패키지에서는 이미지 한 장씩 처리합니다.
 
@@ -143,7 +161,13 @@ COCO val2017 이미지 500장을 사용했습니다. PSNR과 SSIM은 워터마�
 
 ## 생성형 모델 사용하기
 
-`python -m pip install -e '.[sd]'`로 설치합니다. 기본 Stable Diffusion 모델은 처음 실행할 때 수 GB를 내려받을 수 있습니다. 로컬 모델이 있다면 `load`에 `model_id="/path/to/diffusers-pipeline"`을 지정하세요.
+Tree-Ring과 Gaussian Shading은 `sd` 옵션으로 설치하세요.
+
+```bash
+python -m pip install "wmzoo[sd] @ git+https://github.com/Bosung-Yang/WMZoo.git"
+```
+
+Guidance는 `[sd]`를 `[sd,seal]`로 바꿔 설치한 뒤 [VideoSeal 설정](README.md#videoseal-and-torchscript-backends)을 마쳐야 합니다. 기본 Stable Diffusion 모델은 처음 실행할 때 수 GB를 내려받을 수 있습니다. 로컬 모델이 있다면 `load`에 `model_id="/path/to/diffusers-pipeline"`을 지정하세요.
 
 ```python
 import wmzoo
