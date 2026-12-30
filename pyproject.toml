@@ -1,15 +1,23 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "wmzoo"
 version = "0.1.0"
 description = "Load image watermarking methods by name and use a shared detection API"
-readme = "README.md"
+readme = "docs/pypi.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["watermarking", "image-processing", "watermark-detection"]
 dependencies = ["numpy>=1.24"]
+
+[project.urls]
+Source = "https://github.com/Bosung-Yang/WMZoo"
+Documentation = "https://github.com/Bosung-Yang/WMZoo#quick-start"
+Issues = "https://github.com/Bosung-Yang/WMZoo/issues"
+Releases = "https://github.com/Bosung-Yang/WMZoo/releases"
 
 [project.optional-dependencies]
 attacks = ["Pillow>=9.1", "opencv-python>=4.7"]

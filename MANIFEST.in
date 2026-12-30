@@ -1,0 +1,4 @@
+include README.md README.ko.md
+include docs/distortions.md docs/pypi.md
+include examples/*.py
+include tests/*.py
