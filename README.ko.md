@@ -2,7 +2,7 @@
 
 **이미지 워터마킹 14가지 방식을 하나의 Python API로 사용합니다.** 기존 이미지에 워터마크를 삽입하는 11가지 방식과 이미지 생성 중에 삽입하는 3가지 방식을 제공합니다. 두 경우 모두 `detect()`로 결과를 확인합니다.
 
-[English](README.md) · [모델별 비트 수와 설치 옵션](README.md#catalog) · [검증 범위](README.md#test-coverage)
+[English](README.md) · [모델별 비트 수와 설치 옵션](README.md#catalog) · [모델별 결과](#모델별-결과) · [검증 범위](README.md#test-coverage)
 
 ## CPU에서 세 가지 방식 실행하기
 
@@ -54,6 +54,45 @@ python examples/roundtrip.py dwtdct rivagan --image photo.jpg --save-dir outputs
 | VideoSeal 검출기를 이용한 생성 | `guidance_vs` | `.[sd,seal]` |
 
 `seal` 옵션을 사용하는 모델은 [VideoSeal 소스 설정](README.md#videoseal-and-torchscript-backends)이 한 번 필요합니다. 설정한 뒤에는 `wmzoo.load("hidden")`처럼 이름으로 불러옵니다. 첫 실행 시 필요한 가중치를 받습니다. VideoSeal도 이 패키지에서는 이미지 한 장씩 처리합니다.
+
+## 모델별 결과
+
+**RobustWatermarking**에서 공개한 실험 결과입니다. 이 패키지에서 직접 확인한 범위는 [WMZoo 테스트 내역](README.md#test-coverage)에 따로 정리했습니다.
+
+비트 정확도와 검출률(TPR)의 단위는 %입니다. 각 방식의 검출 임계값은 워터마크가 없는 원본 이미지에서 오탐률 1%를 목표로 정했습니다. 평균은 11개 방식이 모두 평가된 147개 조건에 같은 가중치를 주어 계산했으며, 무편집 조건도 포함합니다.
+
+- **잘라내기**는 무작위 위치에서 전체 면적의 50%를 남기고 나머지를 잘라냅니다.
+- **검은 마스크**는 면적의 50%를 원래 위치에 두고 나머지를 검게 채웁니다. PixelSeal의 검출률은 잘라내기에서 100.0%, 검은 마스크에서 14.8%였습니다.
+
+### 기존 이미지에 삽입하는 방식
+
+COCO val2017 이미지 500장을 사용했습니다. PSNR과 SSIM은 워터마크를 넣은 이미지와 원본을 비교한 값입니다. 대시(—)는 공개 실험에 결과가 없는 경우입니다.
+
+| 모델 | PSNR (dB) | SSIM | 평균 비트 정확도 | 무편집 TPR | 잘라내기 TPR | 검은 마스크 TPR | 평균 TPR |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `dwtdct` | 37.88 | 0.968 | 58.3 | 87.0 | 0.6 | 85.8 | 19.0 |
+| `dwtdctsvd` | — | — | — | — | — | — | — |
+| `rivagan` | — | — | — | — | — | — | — |
+| `hidden` | 30.63 | 0.818 | 88.0 | 100.0 | 100.0 | 100.0 | 92.8 |
+| `mbrs` | 46.11 | 0.994 | 60.6 | 100.0 | 0.6 | 100.0 | 39.0 |
+| `cin` | 45.03 | 0.992 | 71.0 | 100.0 | 0.6 | 100.0 | 45.3 |
+| `trustmark` | 42.45 | 0.990 | 81.6 | 100.0 | 21.4 | 100.0 | 72.4 |
+| `wam` | 38.89 | 0.977 | 91.7 | 100.0 | 100.0 | 100.0 | 91.8 |
+| `videoseal` | 44.99 | 0.994 | 84.2 | 100.0 | 87.8 | 88.8 | 81.3 |
+| `pixelseal` | 46.01 | 0.993 | 87.7 | 100.0 | 100.0 | 14.8 | 85.0 |
+| `chunkyseal` | — | — | — | — | — | — | — |
+
+### 생성 중 삽입하는 방식
+
+검출에는 Stable Diffusion 2.1 이미지 500쌍을 사용했습니다. PSNR과 SSIM은 프롬프트와 시드가 같은 100쌍에서 계산했습니다. 생성 결과 자체가 얼마나 바뀌었는지 나타내므로 위 표의 화질 수치와 분리해 해석하세요. Tree-Ring은 메시지가 없어 비트 정확도가 적용되지 않습니다(N/A). Guidance의 `wm_scale`은 공개 실험에서 500, WMZoo 기본값은 250입니다.
+
+| 모델 | PSNR (dB) | SSIM | 평균 비트 정확도 | 무편집 TPR | 잘라내기 TPR | 검은 마스크 TPR | 평균 TPR |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `treering` | 15.84 | 0.548 | N/A | 100.0 | 19.2 | 100.0 | 72.4 |
+| `gaussian_shading` | 9.74 | 0.264 | 72.5 | 100.0 | 1.0 | 100.0 | 58.7 |
+| `guidance_vs` | 22.35 | 0.657 | 73.9 | 100.0 | 4.8 | 6.4 | 68.1 |
+
+[조건별 검출률](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/joint_benchmark/summary.csv) · [공통 147개 조건 평균](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/joint_benchmark/table3_rows.csv) · [화질](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/baseline_and_repro/quality.csv) · [평가 방법](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/README.md)
 
 ## 생성형 모델 사용하기
 

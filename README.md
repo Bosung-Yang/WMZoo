@@ -2,7 +2,7 @@
 
 **One Python API for 14 image watermarking methods.** Embed a message in an existing image with one of 11 post-hoc methods, or watermark an image during generation with one of 3 generative methods. Both workflows use the same `detect()` call.
 
-[한국어](README.ko.md) · [Quick start](#quick-start) · [Model catalog](#catalog) · [VideoSeal setup](#videoseal-and-torchscript-backends) · [Generation](#generation) · [Test coverage](#test-coverage)
+[한국어](README.ko.md) · [Quick start](#quick-start) · [Model catalog](#catalog) · [Reference results](#reference-results) · [VideoSeal setup](#videoseal-and-torchscript-backends) · [Generation](#generation) · [Test coverage](#test-coverage)
 
 ## Quick start
 
@@ -74,6 +74,45 @@ Install the extra in the last column with `python -m pip install -e '.[EXTRA]'`.
 | `gaussian_shading` | Gaussian Shading | 256 | SD reimplementation, non-ChaCha | sd |
 | `guidance_vs` | Guidance Watermarking | 256 | SD reimplementation, fast variant with VideoSeal | sd,seal |
 
+## Reference results
+
+These are published results from **RobustWatermarking**. See [WMZoo test coverage](#test-coverage) for checks performed with this package.
+
+Bit accuracy and true positive rate (TPR) are percentages. Each detector uses a threshold calibrated for a 1% false positive rate on clean images. The two means give equal weight to the 147 conditions shared by all 11 evaluated methods, including unedited images.
+
+- **Cut** keeps a randomly positioned region covering 50% of the area and discards the rest.
+- **Mask** keeps 50% of the area in place and fills the rest with black. For PixelSeal, TPR changes from 100.0% under Cut to 14.8% under Mask.
+
+### Post-hoc methods
+
+The benchmark used 500 COCO val2017 images. PSNR and SSIM compare each marked image with its original. A dash (—) means the release contains no result for that method.
+
+| Model | PSNR (dB) | SSIM | Mean bit acc. | No edit TPR | Cut TPR | Mask TPR | Mean TPR |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `dwtdct` | 37.88 | 0.968 | 58.3 | 87.0 | 0.6 | 85.8 | 19.0 |
+| `dwtdctsvd` | — | — | — | — | — | — | — |
+| `rivagan` | — | — | — | — | — | — | — |
+| `hidden` | 30.63 | 0.818 | 88.0 | 100.0 | 100.0 | 100.0 | 92.8 |
+| `mbrs` | 46.11 | 0.994 | 60.6 | 100.0 | 0.6 | 100.0 | 39.0 |
+| `cin` | 45.03 | 0.992 | 71.0 | 100.0 | 0.6 | 100.0 | 45.3 |
+| `trustmark` | 42.45 | 0.990 | 81.6 | 100.0 | 21.4 | 100.0 | 72.4 |
+| `wam` | 38.89 | 0.977 | 91.7 | 100.0 | 100.0 | 100.0 | 91.8 |
+| `videoseal` | 44.99 | 0.994 | 84.2 | 100.0 | 87.8 | 88.8 | 81.3 |
+| `pixelseal` | 46.01 | 0.993 | 87.7 | 100.0 | 100.0 | 14.8 | 85.0 |
+| `chunkyseal` | — | — | — | — | — | — | — |
+
+### Generative methods
+
+Detection used 500 Stable Diffusion 2.1 image pairs. PSNR and SSIM used 100 pairs generated with the same prompt and seed. They measure how much generation changed, so compare them separately from post-hoc image quality. Tree-Ring carries no bits (N/A). The benchmark used `wm_scale=500` for Guidance, while WMZoo defaults to 250.
+
+| Model | PSNR (dB) | SSIM | Mean bit acc. | No edit TPR | Cut TPR | Mask TPR | Mean TPR |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `treering` | 15.84 | 0.548 | N/A | 100.0 | 19.2 | 100.0 | 72.4 |
+| `gaussian_shading` | 9.74 | 0.264 | 72.5 | 100.0 | 1.0 | 100.0 | 58.7 |
+| `guidance_vs` | 22.35 | 0.657 | 73.9 | 100.0 | 4.8 | 6.4 | 68.1 |
+
+[Per-condition scores](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/joint_benchmark/summary.csv) · [147-condition means](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/joint_benchmark/table3_rows.csv) · [Image quality](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/baseline_and_repro/quality.csv) · [Protocol](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/README.md)
+
 ## Inputs and outputs
 
 | Input or result | Format |
@@ -144,4 +183,4 @@ WMZOO_TEST_SD=1 python -m unittest discover -s tests -v
 
 ## Credits and license
 
-Adapted from the [MIT-licensed RobustWatermarking method adapters](https://github.com/Bosung-Yang/RobustWatermarking/tree/835eda53a8b7552baa2d90cafbbfd2d82836678d/wmbench/wmbench/methods). WMZoo contains no benchmark datasets or published scores. The [MIT license](LICENSE) covers the adapter code. Each external implementation and checkpoint retains its own terms.
+Adapted from the [MIT-licensed RobustWatermarking method adapters](https://github.com/Bosung-Yang/RobustWatermarking/tree/835eda53a8b7552baa2d90cafbbfd2d82836678d/wmbench/wmbench/methods). The reference tables summarize the same project’s released scores. Images and weights are excluded. The [MIT license](LICENSE) covers the adapter code. Each external implementation and checkpoint retains its own terms.
