@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wmzoo"
+version = "0.1.0"
+description = "Load image watermarking methods by name and use a shared detection API"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dwt = ["invisible-watermark==0.2.0"]
+riva = ["invisible-watermark==0.2.0", "onnxruntime>=1.16"]
+seal = [
+    "torch>=2.3.1", "torchvision", "timm==0.9.16", "av", "pycocotools",
+    "omegaconf>=2.3", "einops", "opencv-python", "huggingface-hub>=0.24",
+    "requests", "tqdm", "scipy",
+]
+sd = ["torch>=2.3.1", "diffusers>=0.30", "transformers>=4.40", "accelerate", "safetensors"]
+
+[tool.setuptools]
+packages = ["wmzoo"]

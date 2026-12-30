@@ -1,0 +1,16 @@
+.venv/
+.deps/
+.cache/
+__pycache__/
+*.egg-info/
+*.py[cod]
+build/
+dist/
+.DS_Store
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+*.ses
+outputs/
