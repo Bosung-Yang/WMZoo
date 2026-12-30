@@ -57,22 +57,24 @@ print(wmzoo.model_info("hidden").nbits)  # 48
 
 Install the option in the **Extra** column with `python -m pip install -e '.[EXTRA]'`. Methods marked `seal` also require the [VideoSeal source checkout](#videoseal-and-torchscript-backends). The [test coverage](#test-coverage) section lists which methods have been checked with pretrained weights.
 
-| ID | Method | Default bits | Backend | Extra | Notes |
-|---|---|---:|---|---|---|
-| `dwtdct` | DWT-DCT | 48 | invisible-watermark | dwt | Third-party package |
-| `dwtdctsvd` | DWT-DCT-SVD | 48 | invisible-watermark | dwt | Third-party package |
-| `rivagan` | RivaGAN | 32 | bundled ONNX | riva | Third-party package |
-| `hidden` | HiDDeN | 48 | TorchScript, retrained variant | seal | Community export |
-| `mbrs` | MBRS | 256 | TorchScript | seal | Community export |
-| `cin` | CIN | 30 | TorchScript | seal | Community export |
-| `trustmark` | TrustMark Q | 100 | TorchScript | seal | Community export |
-| `wam` | Watermark Anything | 32 | TorchScript, pooled logits | seal | Community export |
-| `videoseal` | VideoSeal 1.0 | 256 | VideoSeal card | seal | Official |
-| `pixelseal` | PixelSeal | 256 | VideoSeal card | seal | Official |
-| `chunkyseal` | ChunkySeal | 1024 | VideoSeal card | seal | Official |
-| `treering` | Tree-Ring | 0 | SD reimplementation | sd | Reimplementation |
-| `gaussian_shading` | Gaussian Shading | 256 | SD reimplementation, non-ChaCha | sd | Reimplementation |
-| `guidance_vs` | Guidance Watermarking | 256 | SD reimplementation, fast variant with VideoSeal | sd,seal | Reimplementation |
+**Official** links point to the paper authors’ repositories. The Notes column identifies the implementation loaded by WMZoo. For both DWT variants, the papers give background on the techniques. See the [package documentation](https://github.com/ShieldMnt/invisible-watermark/wiki/Frequency-Methods) for the specific algorithms used here.
+
+| ID | Method | Default bits | Backend | Extra | Notes | Paper | GitHub |
+|---|---|---:|---|---|---|---|---|
+| `dwtdct` | DWT-DCT | 48 | invisible-watermark | dwt | Third-party package | [Related][dwtdct-paper] | [Package][dwtdct-github] |
+| `dwtdctsvd` | DWT-DCT-SVD | 48 | invisible-watermark | dwt | Third-party package | [Related][dwtdctsvd-paper] | [Package][dwtdctsvd-github] |
+| `rivagan` | RivaGAN | 32 | bundled ONNX | riva | Third-party package | [arXiv][rivagan-paper] | [Official][rivagan-github] |
+| `hidden` | HiDDeN | 48 | TorchScript, retrained variant | seal | Community export | [arXiv][hidden-paper] | [Official][hidden-github] |
+| `mbrs` | MBRS | 256 | TorchScript | seal | Community export | [arXiv][mbrs-paper] | [Official][mbrs-github] |
+| `cin` | CIN | 30 | TorchScript | seal | Community export | [arXiv][cin-paper] | [Official][cin-github] |
+| `trustmark` | TrustMark Q | 100 | TorchScript | seal | Community export | [arXiv][trustmark-paper] | [Official][trustmark-github] |
+| `wam` | Watermark Anything | 32 | TorchScript, pooled logits | seal | Community export | [arXiv][wam-paper] | [Official][wam-github] |
+| `videoseal` | VideoSeal 1.0 | 256 | VideoSeal card | seal | Official | [arXiv][videoseal-paper] | [Official][videoseal-github] |
+| `pixelseal` | PixelSeal | 256 | VideoSeal card | seal | Official | [arXiv][pixelseal-paper] | [Official][pixelseal-github] |
+| `chunkyseal` | ChunkySeal | 1024 | VideoSeal card | seal | Official | [arXiv][chunkyseal-paper] | [Official][chunkyseal-github] |
+| `treering` | Tree-Ring | 0 | SD reimplementation | sd | Reimplementation | [arXiv][treering-paper] | [Official][treering-github] |
+| `gaussian_shading` | Gaussian Shading | 256 | SD reimplementation, non-ChaCha | sd | Reimplementation | [arXiv][gaussian_shading-paper] | [Official][gaussian_shading-github] |
+| `guidance_vs` | Guidance Watermarking | 256 | SD reimplementation, fast variant with VideoSeal | sd,seal | Reimplementation | [arXiv][guidance_vs-paper] | [Official][guidance_vs-github] |
 
 ### Implementation sources
 
@@ -97,29 +99,29 @@ Bit accuracy and true positive rate (TPR) are percentages. Each detector uses a 
 
 The benchmark used 500 COCO val2017 images. PSNR and SSIM compare each marked image with its original. A dash (—) means the release contains no result for that method.
 
-| Model | PSNR (dB) | SSIM | Mean bit acc. | No edit TPR | Cut TPR | Mask TPR | Mean TPR | Notes |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| `dwtdct` | 37.88 | 0.968 | 58.3 | 87.0 | 0.6 | 85.8 | 19.0 | Third-party package |
-| `dwtdctsvd` | — | — | — | — | — | — | — | Third-party package |
-| `rivagan` | — | — | — | — | — | — | — | Third-party package |
-| `hidden` | 30.63 | 0.818 | 88.0 | 100.0 | 100.0 | 100.0 | 92.8 | Community export |
-| `mbrs` | 46.11 | 0.994 | 60.6 | 100.0 | 0.6 | 100.0 | 39.0 | Community export |
-| `cin` | 45.03 | 0.992 | 71.0 | 100.0 | 0.6 | 100.0 | 45.3 | Community export |
-| `trustmark` | 42.45 | 0.990 | 81.6 | 100.0 | 21.4 | 100.0 | 72.4 | Community export |
-| `wam` | 38.89 | 0.977 | 91.7 | 100.0 | 100.0 | 100.0 | 91.8 | Community export |
-| `videoseal` | 44.99 | 0.994 | 84.2 | 100.0 | 87.8 | 88.8 | 81.3 | Official |
-| `pixelseal` | 46.01 | 0.993 | 87.7 | 100.0 | 100.0 | 14.8 | 85.0 | Official |
-| `chunkyseal` | — | — | — | — | — | — | — | Official |
+| Model | PSNR (dB) | SSIM | Mean bit acc. | No edit TPR | Cut TPR | Mask TPR | Mean TPR | Notes | Links |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `dwtdct` | 37.88 | 0.968 | 58.3 | 87.0 | 0.6 | 85.8 | 19.0 | Third-party package | [Related][dwtdct-paper] · [Package][dwtdct-github] |
+| `dwtdctsvd` | — | — | — | — | — | — | — | Third-party package | [Related][dwtdctsvd-paper] · [Package][dwtdctsvd-github] |
+| `rivagan` | — | — | — | — | — | — | — | Third-party package | [Paper][rivagan-paper] · [GitHub][rivagan-github] |
+| `hidden` | 30.63 | 0.818 | 88.0 | 100.0 | 100.0 | 100.0 | 92.8 | Community export | [Paper][hidden-paper] · [GitHub][hidden-github] |
+| `mbrs` | 46.11 | 0.994 | 60.6 | 100.0 | 0.6 | 100.0 | 39.0 | Community export | [Paper][mbrs-paper] · [GitHub][mbrs-github] |
+| `cin` | 45.03 | 0.992 | 71.0 | 100.0 | 0.6 | 100.0 | 45.3 | Community export | [Paper][cin-paper] · [GitHub][cin-github] |
+| `trustmark` | 42.45 | 0.990 | 81.6 | 100.0 | 21.4 | 100.0 | 72.4 | Community export | [Paper][trustmark-paper] · [GitHub][trustmark-github] |
+| `wam` | 38.89 | 0.977 | 91.7 | 100.0 | 100.0 | 100.0 | 91.8 | Community export | [Paper][wam-paper] · [GitHub][wam-github] |
+| `videoseal` | 44.99 | 0.994 | 84.2 | 100.0 | 87.8 | 88.8 | 81.3 | Official | [Paper][videoseal-paper] · [GitHub][videoseal-github] |
+| `pixelseal` | 46.01 | 0.993 | 87.7 | 100.0 | 100.0 | 14.8 | 85.0 | Official | [Paper][pixelseal-paper] · [GitHub][pixelseal-github] |
+| `chunkyseal` | — | — | — | — | — | — | — | Official | [Paper][chunkyseal-paper] · [GitHub][chunkyseal-github] |
 
 ### Generative methods
 
 Detection used 500 Stable Diffusion 2.1 image pairs. PSNR and SSIM used 100 pairs generated with the same prompt and seed. They measure how much generation changed, so compare them separately from post-hoc image quality. Tree-Ring carries no bits (N/A). The benchmark used `wm_scale=500` for Guidance, while WMZoo defaults to 250.
 
-| Model | PSNR (dB) | SSIM | Mean bit acc. | No edit TPR | Cut TPR | Mask TPR | Mean TPR | Notes |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| `treering` | 15.84 | 0.548 | N/A | 100.0 | 19.2 | 100.0 | 72.4 | Reimplementation |
-| `gaussian_shading` | 9.74 | 0.264 | 72.5 | 100.0 | 1.0 | 100.0 | 58.7 | Reimplementation |
-| `guidance_vs` | 22.35 | 0.657 | 73.9 | 100.0 | 4.8 | 6.4 | 68.1 | Reimplementation |
+| Model | PSNR (dB) | SSIM | Mean bit acc. | No edit TPR | Cut TPR | Mask TPR | Mean TPR | Notes | Links |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `treering` | 15.84 | 0.548 | N/A | 100.0 | 19.2 | 100.0 | 72.4 | Reimplementation | [Paper][treering-paper] · [GitHub][treering-github] |
+| `gaussian_shading` | 9.74 | 0.264 | 72.5 | 100.0 | 1.0 | 100.0 | 58.7 | Reimplementation | [Paper][gaussian_shading-paper] · [GitHub][gaussian_shading-github] |
+| `guidance_vs` | 22.35 | 0.657 | 73.9 | 100.0 | 4.8 | 6.4 | 68.1 | Reimplementation | [Paper][guidance_vs-paper] · [GitHub][guidance_vs-github] |
 
 [Per-condition scores](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/joint_benchmark/summary.csv) · [147-condition means](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/joint_benchmark/table3_rows.csv) · [Image quality](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/baseline_and_repro/quality.csv) · [Protocol](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/README.md)
 
@@ -194,3 +196,32 @@ WMZOO_TEST_SD=1 python -m unittest discover -s tests -v
 ## Credits and license
 
 Adapted from the [MIT-licensed RobustWatermarking method adapters](https://github.com/Bosung-Yang/RobustWatermarking/tree/835eda53a8b7552baa2d90cafbbfd2d82836678d/wmbench/wmbench/methods). The reference tables summarize the same project’s released scores. Images and weights are excluded. The [MIT license](LICENSE) covers the adapter code. Each external implementation and checkpoint retains its own terms.
+
+[dwtdct-paper]: https://thescipub.com/abstract/jcssp.2007.740.746
+[dwtdct-github]: https://github.com/ShieldMnt/invisible-watermark
+[dwtdctsvd-paper]: https://eudl.eu/doi/10.1109/comswa.2008.4554423
+[dwtdctsvd-github]: https://github.com/ShieldMnt/invisible-watermark
+[rivagan-paper]: https://arxiv.org/abs/1909.01285
+[rivagan-github]: https://github.com/DAI-Lab/RivaGAN
+[hidden-paper]: https://arxiv.org/abs/1807.09937
+[hidden-github]: https://github.com/jirenz/HiDDeN
+[mbrs-paper]: https://arxiv.org/abs/2108.08211
+[mbrs-github]: https://github.com/jzyustc/MBRS
+[cin-paper]: https://arxiv.org/abs/2212.12678
+[cin-github]: https://github.com/rmpku/CIN
+[trustmark-paper]: https://arxiv.org/abs/2311.18297
+[trustmark-github]: https://github.com/adobe/trustmark
+[wam-paper]: https://arxiv.org/abs/2411.07231
+[wam-github]: https://github.com/facebookresearch/watermark-anything
+[videoseal-paper]: https://arxiv.org/abs/2412.09492
+[videoseal-github]: https://github.com/facebookresearch/videoseal
+[pixelseal-paper]: https://arxiv.org/abs/2512.16874
+[pixelseal-github]: https://github.com/facebookresearch/videoseal
+[chunkyseal-paper]: https://arxiv.org/abs/2510.12812
+[chunkyseal-github]: https://github.com/facebookresearch/videoseal
+[treering-paper]: https://arxiv.org/abs/2305.20030
+[treering-github]: https://github.com/YuxinWenRick/tree-ring-watermark
+[gaussian_shading-paper]: https://arxiv.org/abs/2404.04956
+[gaussian_shading-github]: https://github.com/bsmhmmlf/Gaussian-Shading
+[guidance_vs-paper]: https://arxiv.org/abs/2509.22126
+[guidance_vs-github]: https://github.com/EnoalG/Guidance-Watermarking-for-Diffusion-Models

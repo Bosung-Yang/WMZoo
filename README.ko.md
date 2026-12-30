@@ -45,13 +45,24 @@ python examples/roundtrip.py dwtdct rivagan --image photo.jpg --save-dir outputs
 
 ## 모델 선택하기
 
-| 용도 | 모델 ID | 설치 옵션 | 비고 |
-|---|---|---|---|
-| 기존 이미지에 삽입 | `dwtdct`, `dwtdctsvd`, `rivagan` | `.[riva]` | 외부 패키지 |
-| VideoSeal 기반 모델 | `videoseal`, `pixelseal`, `chunkyseal` | `.[seal]` | 공식 구현 |
-| TorchScript 모델 | `hidden`, `trustmark`, `wam`, `mbrs`, `cin` | `.[seal]` | 커뮤니티 변환본 |
-| 생성 중 삽입 | `treering`, `gaussian_shading` | `.[sd]` | 재구현 |
-| VideoSeal 검출기를 이용한 생성 | `guidance_vs` | `.[sd,seal]` | 재구현 |
+**공식** 링크는 논문 저자의 저장소로 연결됩니다. WMZoo가 사용하는 구현은 비고에서 확인하세요. DWT 두 방식은 특정 논문과 코드의 일치 여부를 확인하기 어려워 관련 논문과 실제 사용한 [패키지의 구현 설명](https://github.com/ShieldMnt/invisible-watermark/wiki/Frequency-Methods)을 함께 안내합니다.
+
+| 모델 ID | 방식 | 기본 비트 수 | 설치 옵션 | 비고 | 논문 | GitHub |
+|---|---|---:|---|---|---|---|
+| `dwtdct` | DWT-DCT | 48 | `.[dwt]` | 외부 패키지 | [관련 논문][dwtdct-paper] | [패키지][dwtdct-github] |
+| `dwtdctsvd` | DWT-DCT-SVD | 48 | `.[dwt]` | 외부 패키지 | [관련 논문][dwtdctsvd-paper] | [패키지][dwtdctsvd-github] |
+| `rivagan` | RivaGAN | 32 | `.[riva]` | 외부 패키지 | [arXiv][rivagan-paper] | [공식][rivagan-github] |
+| `hidden` | HiDDeN | 48 | `.[seal]` | 커뮤니티 변환본 | [arXiv][hidden-paper] | [공식][hidden-github] |
+| `mbrs` | MBRS | 256 | `.[seal]` | 커뮤니티 변환본 | [arXiv][mbrs-paper] | [공식][mbrs-github] |
+| `cin` | CIN | 30 | `.[seal]` | 커뮤니티 변환본 | [arXiv][cin-paper] | [공식][cin-github] |
+| `trustmark` | TrustMark Q | 100 | `.[seal]` | 커뮤니티 변환본 | [arXiv][trustmark-paper] | [공식][trustmark-github] |
+| `wam` | Watermark Anything | 32 | `.[seal]` | 커뮤니티 변환본 | [arXiv][wam-paper] | [공식][wam-github] |
+| `videoseal` | VideoSeal 1.0 | 256 | `.[seal]` | 공식 구현 | [arXiv][videoseal-paper] | [공식][videoseal-github] |
+| `pixelseal` | PixelSeal | 256 | `.[seal]` | 공식 구현 | [arXiv][pixelseal-paper] | [공식][pixelseal-github] |
+| `chunkyseal` | ChunkySeal | 1024 | `.[seal]` | 공식 구현 | [arXiv][chunkyseal-paper] | [공식][chunkyseal-github] |
+| `treering` | Tree-Ring | 0 | `.[sd]` | 재구현 | [arXiv][treering-paper] | [공식][treering-github] |
+| `gaussian_shading` | Gaussian Shading | 256 | `.[sd]` | 재구현 | [arXiv][gaussian_shading-paper] | [공식][gaussian_shading-github] |
+| `guidance_vs` | Guidance Watermarking | 256 | `.[sd,seal]` | 재구현 | [arXiv][guidance_vs-paper] | [공식][guidance_vs-github] |
 
 `seal` 옵션을 사용하는 모델은 [VideoSeal 소스 설정](README.md#videoseal-and-torchscript-backends)이 한 번 필요합니다. 설정한 뒤에는 `wmzoo.load("hidden")`처럼 이름으로 불러옵니다. 첫 실행 시 필요한 가중치를 받습니다. VideoSeal도 이 패키지에서는 이미지 한 장씩 처리합니다.
 
@@ -78,29 +89,29 @@ python examples/roundtrip.py dwtdct rivagan --image photo.jpg --save-dir outputs
 
 COCO val2017 이미지 500장을 사용했습니다. PSNR과 SSIM은 워터마크를 넣은 이미지와 원본을 비교한 값입니다. 대시(—)는 공개 실험에 결과가 없는 경우입니다.
 
-| 모델 | PSNR (dB) | SSIM | 평균 비트 정확도 | 무편집 TPR | 잘라내기 TPR | 검은 마스크 TPR | 평균 TPR | 비고 |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| `dwtdct` | 37.88 | 0.968 | 58.3 | 87.0 | 0.6 | 85.8 | 19.0 | 외부 패키지 |
-| `dwtdctsvd` | — | — | — | — | — | — | — | 외부 패키지 |
-| `rivagan` | — | — | — | — | — | — | — | 외부 패키지 |
-| `hidden` | 30.63 | 0.818 | 88.0 | 100.0 | 100.0 | 100.0 | 92.8 | 커뮤니티 변환본 |
-| `mbrs` | 46.11 | 0.994 | 60.6 | 100.0 | 0.6 | 100.0 | 39.0 | 커뮤니티 변환본 |
-| `cin` | 45.03 | 0.992 | 71.0 | 100.0 | 0.6 | 100.0 | 45.3 | 커뮤니티 변환본 |
-| `trustmark` | 42.45 | 0.990 | 81.6 | 100.0 | 21.4 | 100.0 | 72.4 | 커뮤니티 변환본 |
-| `wam` | 38.89 | 0.977 | 91.7 | 100.0 | 100.0 | 100.0 | 91.8 | 커뮤니티 변환본 |
-| `videoseal` | 44.99 | 0.994 | 84.2 | 100.0 | 87.8 | 88.8 | 81.3 | 공식 구현 |
-| `pixelseal` | 46.01 | 0.993 | 87.7 | 100.0 | 100.0 | 14.8 | 85.0 | 공식 구현 |
-| `chunkyseal` | — | — | — | — | — | — | — | 공식 구현 |
+| 모델 | PSNR (dB) | SSIM | 평균 비트 정확도 | 무편집 TPR | 잘라내기 TPR | 검은 마스크 TPR | 평균 TPR | 비고 | 링크 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `dwtdct` | 37.88 | 0.968 | 58.3 | 87.0 | 0.6 | 85.8 | 19.0 | 외부 패키지 | [관련 논문][dwtdct-paper] · [패키지][dwtdct-github] |
+| `dwtdctsvd` | — | — | — | — | — | — | — | 외부 패키지 | [관련 논문][dwtdctsvd-paper] · [패키지][dwtdctsvd-github] |
+| `rivagan` | — | — | — | — | — | — | — | 외부 패키지 | [논문][rivagan-paper] · [공식 GitHub][rivagan-github] |
+| `hidden` | 30.63 | 0.818 | 88.0 | 100.0 | 100.0 | 100.0 | 92.8 | 커뮤니티 변환본 | [논문][hidden-paper] · [공식 GitHub][hidden-github] |
+| `mbrs` | 46.11 | 0.994 | 60.6 | 100.0 | 0.6 | 100.0 | 39.0 | 커뮤니티 변환본 | [논문][mbrs-paper] · [공식 GitHub][mbrs-github] |
+| `cin` | 45.03 | 0.992 | 71.0 | 100.0 | 0.6 | 100.0 | 45.3 | 커뮤니티 변환본 | [논문][cin-paper] · [공식 GitHub][cin-github] |
+| `trustmark` | 42.45 | 0.990 | 81.6 | 100.0 | 21.4 | 100.0 | 72.4 | 커뮤니티 변환본 | [논문][trustmark-paper] · [공식 GitHub][trustmark-github] |
+| `wam` | 38.89 | 0.977 | 91.7 | 100.0 | 100.0 | 100.0 | 91.8 | 커뮤니티 변환본 | [논문][wam-paper] · [공식 GitHub][wam-github] |
+| `videoseal` | 44.99 | 0.994 | 84.2 | 100.0 | 87.8 | 88.8 | 81.3 | 공식 구현 | [논문][videoseal-paper] · [공식 GitHub][videoseal-github] |
+| `pixelseal` | 46.01 | 0.993 | 87.7 | 100.0 | 100.0 | 14.8 | 85.0 | 공식 구현 | [논문][pixelseal-paper] · [공식 GitHub][pixelseal-github] |
+| `chunkyseal` | — | — | — | — | — | — | — | 공식 구현 | [논문][chunkyseal-paper] · [공식 GitHub][chunkyseal-github] |
 
 ### 생성 중 삽입하는 방식
 
 검출에는 Stable Diffusion 2.1 이미지 500쌍을 사용했습니다. PSNR과 SSIM은 프롬프트와 시드가 같은 100쌍에서 계산했습니다. 생성 결과 자체가 얼마나 바뀌었는지 나타내므로 위 표의 화질 수치와 분리해 해석하세요. Tree-Ring은 메시지가 없어 비트 정확도가 적용되지 않습니다(N/A). Guidance의 `wm_scale`은 공개 실험에서 500, WMZoo 기본값은 250입니다.
 
-| 모델 | PSNR (dB) | SSIM | 평균 비트 정확도 | 무편집 TPR | 잘라내기 TPR | 검은 마스크 TPR | 평균 TPR | 비고 |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| `treering` | 15.84 | 0.548 | N/A | 100.0 | 19.2 | 100.0 | 72.4 | 재구현 |
-| `gaussian_shading` | 9.74 | 0.264 | 72.5 | 100.0 | 1.0 | 100.0 | 58.7 | 재구현 |
-| `guidance_vs` | 22.35 | 0.657 | 73.9 | 100.0 | 4.8 | 6.4 | 68.1 | 재구현 |
+| 모델 | PSNR (dB) | SSIM | 평균 비트 정확도 | 무편집 TPR | 잘라내기 TPR | 검은 마스크 TPR | 평균 TPR | 비고 | 링크 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `treering` | 15.84 | 0.548 | N/A | 100.0 | 19.2 | 100.0 | 72.4 | 재구현 | [논문][treering-paper] · [공식 GitHub][treering-github] |
+| `gaussian_shading` | 9.74 | 0.264 | 72.5 | 100.0 | 1.0 | 100.0 | 58.7 | 재구현 | [논문][gaussian_shading-paper] · [공식 GitHub][gaussian_shading-github] |
+| `guidance_vs` | 22.35 | 0.657 | 73.9 | 100.0 | 4.8 | 6.4 | 68.1 | 재구현 | [논문][guidance_vs-paper] · [공식 GitHub][guidance_vs-github] |
 
 [조건별 검출률](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/joint_benchmark/summary.csv) · [공통 147개 조건 평균](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/joint_benchmark/table3_rows.csv) · [화질](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/baseline_and_repro/quality.csv) · [평가 방법](https://github.com/Bosung-Yang/RobustWatermarking/blob/835eda53a8b7552baa2d90cafbbfd2d82836678d/data/README.md)
 
@@ -125,3 +136,32 @@ print(result.score if message is None else result.bit_accuracy(message))
 DWT-DCT, DWT-DCT-SVD, RivaGAN, HiDDeN은 CPU에서 실제 삽입과 검출을 확인했습니다. 나머지 방식은 무작위 초기화 모델이나 로더 수준에서 확인했습니다. [모델별 테스트 내역](README.md#test-coverage)을 참고하세요.
 
 WMZoo 어댑터에는 [MIT 라이선스](LICENSE)가 적용됩니다. 외부 구현과 가중치에는 각각의 이용 조건이 적용됩니다.
+
+[dwtdct-paper]: https://thescipub.com/abstract/jcssp.2007.740.746
+[dwtdct-github]: https://github.com/ShieldMnt/invisible-watermark
+[dwtdctsvd-paper]: https://eudl.eu/doi/10.1109/comswa.2008.4554423
+[dwtdctsvd-github]: https://github.com/ShieldMnt/invisible-watermark
+[rivagan-paper]: https://arxiv.org/abs/1909.01285
+[rivagan-github]: https://github.com/DAI-Lab/RivaGAN
+[hidden-paper]: https://arxiv.org/abs/1807.09937
+[hidden-github]: https://github.com/jirenz/HiDDeN
+[mbrs-paper]: https://arxiv.org/abs/2108.08211
+[mbrs-github]: https://github.com/jzyustc/MBRS
+[cin-paper]: https://arxiv.org/abs/2212.12678
+[cin-github]: https://github.com/rmpku/CIN
+[trustmark-paper]: https://arxiv.org/abs/2311.18297
+[trustmark-github]: https://github.com/adobe/trustmark
+[wam-paper]: https://arxiv.org/abs/2411.07231
+[wam-github]: https://github.com/facebookresearch/watermark-anything
+[videoseal-paper]: https://arxiv.org/abs/2412.09492
+[videoseal-github]: https://github.com/facebookresearch/videoseal
+[pixelseal-paper]: https://arxiv.org/abs/2512.16874
+[pixelseal-github]: https://github.com/facebookresearch/videoseal
+[chunkyseal-paper]: https://arxiv.org/abs/2510.12812
+[chunkyseal-github]: https://github.com/facebookresearch/videoseal
+[treering-paper]: https://arxiv.org/abs/2305.20030
+[treering-github]: https://github.com/YuxinWenRick/tree-ring-watermark
+[gaussian_shading-paper]: https://arxiv.org/abs/2404.04956
+[gaussian_shading-github]: https://github.com/bsmhmmlf/Gaussian-Shading
+[guidance_vs-paper]: https://arxiv.org/abs/2509.22126
+[guidance_vs-github]: https://github.com/EnoalG/Guidance-Watermarking-for-Diffusion-Models
