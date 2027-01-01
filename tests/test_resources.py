@@ -99,3 +99,30 @@ class FileTests(unittest.TestCase):
         for key in ([1, 0], [2] * 200, [1] * 200):
             with self.assertRaises(ValueError):
                 wmzoo.load("dft_circle", key=key)
+
+
+class PlacementTests(unittest.TestCase):
+    def test_dwsf_keeps_localization_regions_separate(self):
+        try:
+            from wmzoo.posthoc_dwsf import _locations
+        except ModuleNotFoundError as exc:
+            if exc.name != "torch":
+                raise
+            self.skipTest("Install the neural extra")
+        for height, width in [(128, 128), (149, 817), (256, 256), (512, 512), (641, 480), (2048, 2048)]:
+            for seed in range(5):
+                regions = list(_locations(height, width, seed))
+                self.assertEqual(regions, list(_locations(height, width, seed)))
+                self.assertTrue(1 <= len(regions) <= 20)
+                if height == width == 512:
+                    self.assertEqual(len(regions), 4)
+                for i, (y, x) in enumerate(regions):
+                    for axis, size in ((y, height), (x, width)):
+                        self.assertTrue(0 <= axis.start < axis.stop <= size)
+                        self.assertEqual(axis.stop - axis.start, 128)
+                    for prev_y, prev_x in regions[:i]:
+                        gap = max(y.start - prev_y.stop, prev_y.start - y.stop,
+                                  x.start - prev_x.stop, prev_x.start - x.stop)
+                        self.assertGreaterEqual(gap, 32)
+        with self.assertRaises(ValueError):
+            list(_locations(256, 127, 0))

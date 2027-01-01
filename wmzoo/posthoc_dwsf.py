@@ -7,18 +7,24 @@ from .base import Detection, WatermarkMethod, to_tensor01, to_uint8
 
 
 def _locations(height, width, seed):
-    # Disjoint cells keep the patches separate. Use one reproducible location
-    # per chosen cell. Detection receives no location or seed information.
-    rows, cols = height // 128, width // 128
-    if not rows or not cols:
+    # A segmentation mask merges adjacent marked patches. Reserve a margin
+    # inside each cell even when the image sides are exact multiples of 128.
+    if min(height, width) < 128:
         raise ValueError("DWSF embedding needs at least 128 pixels per side")
+    rows, cols = max(1, height // 160), max(1, width // 160)
     count = min(rows * cols, 20, max(2, height * width // (4 * 128**2)))
     rng = np.random.default_rng(seed)
+
+    def interval(index, extent, cells):
+        lo = index * extent // cells
+        hi = (index + 1) * extent // cells - 128
+        margin = min(16, (hi - lo) // 2)
+        start = int(rng.integers(lo + margin, hi - margin + 1))
+        return slice(start, start + 128)
+
     for cell in rng.choice(rows * cols, count, replace=False):
         i, j = divmod(int(cell), cols)
-        y = rng.integers(i * height // rows, (i + 1) * height // rows - 127)
-        x = rng.integers(j * width // cols, (j + 1) * width // cols - 127)
-        yield (slice(y, y + 128), slice(x, x + 128))
+        yield interval(i, height, rows), interval(j, width, cols)
 
 
 class DWSF(WatermarkMethod):
