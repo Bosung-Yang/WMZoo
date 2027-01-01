@@ -39,13 +39,15 @@ def main():
         msg = model.random_message(seed=1)
         marked = model.embed(rgb, msg)
         result = model.detect(marked)
-        print(f"{name:14} {model.nbits:4} bits   bit accuracy {result.bit_accuracy(msg):.1%}")
+        metric = f"score {result.score:.4f}" if msg is None else f"bit accuracy {result.bit_accuracy(msg):.1%}"
+        print(f"{name:20} {model.nbits:4} bits   {metric}")
         if args.save_dir:
             from PIL import Image
 
             args.save_dir.mkdir(parents=True, exist_ok=True)
             Image.fromarray(marked).save(args.save_dir / f"{name}.png")
-            np.save(args.save_dir / f"{name}.npy", msg)
+            if msg is not None:
+                np.save(args.save_dir / f"{name}.npy", msg)
 
 
 if __name__ == "__main__":

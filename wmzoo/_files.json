@@ -1,0 +1,239 @@
+{
+  "ARWGAN/ARWGAN.pyt": {
+    "bytes": 26238880,
+    "sha256": "bde8ab95c1cfdf8a6af7c4bd94385bb307e8dcad6dad2549b119a65539ce1a3a",
+    "url": "https://nextcloud.ispras.ru/index.php/s/4THrnJDdjF6xGMc/download?path=%2Fcheckpoints&files=ARWGAN.pyt"
+  },
+  "ARWGAN/model/Dense_block.py": {
+    "bytes": 2235,
+    "sha256": "d22cfc68b52c42bdf82dfeed19b582a20dfa0b5b79ba3cc6626358daf8df3fdf",
+    "url": "https://raw.githubusercontent.com/river-huang/ARWGAN/937a224f49bc98c65138ae9807c7ce28ad387c13/model/Dense_block.py"
+  },
+  "ARWGAN/model/decoder.py": {
+    "bytes": 2734,
+    "sha256": "78e37848819154e3a261fcffe96f432d94fc58fe5040dae52fac6bb7bc777dd6",
+    "url": "https://raw.githubusercontent.com/river-huang/ARWGAN/937a224f49bc98c65138ae9807c7ce28ad387c13/model/decoder.py"
+  },
+  "ARWGAN/model/encoder.py": {
+    "bytes": 4319,
+    "sha256": "c41e3cb32b6f2ddb964aabf00e75c694058522e2ad968ef489fd2fd0d996a520",
+    "url": "https://raw.githubusercontent.com/river-huang/ARWGAN/937a224f49bc98c65138ae9807c7ce28ad387c13/model/encoder.py"
+  },
+  "DWSF/decoder_best.pth": {
+    "bytes": 7865527,
+    "sha256": "9acf02268ae3534e83afd3088455eab12c6b1dcb01e2c0bf2f592c4db58e583a",
+    "url": "https://nextcloud.ispras.ru/index.php/s/F39nKXowAEpZyMy/download?path=%2F&files=decoder_best.pth"
+  },
+  "DWSF/encoder_best.pth": {
+    "bytes": 9188177,
+    "sha256": "7597299116d2c3452d6a440576c36039e6faa5f6909297fbfbd756023ac5d502",
+    "url": "https://nextcloud.ispras.ru/index.php/s/F39nKXowAEpZyMy/download?path=%2F&files=encoder_best.pth"
+  },
+  "DWSF/networks/basic_blocks/ConvNet.py": {
+    "bytes": 1605,
+    "sha256": "6695e09a9818fa175997ad5c501135926a94c90cb6e3c3f836a0a66805f66b72",
+    "url": "https://raw.githubusercontent.com/bytedance/DWSF/2b3a4dbf5239a43d69cb4e5d090d4c856f7b6b6a/networks/basic_blocks/ConvNet.py"
+  },
+  "DWSF/networks/basic_blocks/ExpandNet.py": {
+    "bytes": 1675,
+    "sha256": "6e33e4cca50f3c0b068dbdf7c7193949da7a5b38aff016cb1fec11ee55a91c7d",
+    "url": "https://raw.githubusercontent.com/bytedance/DWSF/2b3a4dbf5239a43d69cb4e5d090d4c856f7b6b6a/networks/basic_blocks/ExpandNet.py"
+  },
+  "DWSF/networks/basic_blocks/SENet.py": {
+    "bytes": 3694,
+    "sha256": "2294e68d0506ff264b70655c05c8744b7a5588bbfb055f4e308122c05db82b9b",
+    "url": "https://raw.githubusercontent.com/bytedance/DWSF/2b3a4dbf5239a43d69cb4e5d090d4c856f7b6b6a/networks/basic_blocks/SENet.py"
+  },
+  "DWSF/networks/models/Decoder.py": {
+    "bytes": 1777,
+    "sha256": "a8ee8961cb6a40090d0792c017ab18c2f3755832453cdee2ff2a62444e08f1cf",
+    "url": "https://raw.githubusercontent.com/bytedance/DWSF/2b3a4dbf5239a43d69cb4e5d090d4c856f7b6b6a/networks/models/Decoder.py"
+  },
+  "DWSF/networks/models/Encoder.py": {
+    "bytes": 4073,
+    "sha256": "771fb1451a8dda3c5a857e625909698eee0eab4c7500a1a7ed3180539bf12f66",
+    "url": "https://raw.githubusercontent.com/bytedance/DWSF/2b3a4dbf5239a43d69cb4e5d090d4c856f7b6b6a/networks/models/Encoder.py"
+  },
+  "DWSF/networks/segmentation/model.py": {
+    "bytes": 16592,
+    "sha256": "471614067661687f483af866c4b3186aea7b025a2a01ab952beae61723343865",
+    "url": "https://raw.githubusercontent.com/bytedance/DWSF/2b3a4dbf5239a43d69cb4e5d090d4c856f7b6b6a/networks/segmentation/model.py"
+  },
+  "DWSF/seg.pth": {
+    "bytes": 15755455,
+    "sha256": "40357d0d2bfbeef2b977a8fa969d6df1243e95597a2f61401670af02c1d301a6",
+    "url": "https://nextcloud.ispras.ru/index.php/s/F39nKXowAEpZyMy/download?path=%2F&files=seg.pth"
+  },
+  "DWSF/utils/seg.py": {
+    "bytes": 6996,
+    "sha256": "693649ebf1e7155af4f61f1b99a6344af63c88d8392c97e3fc0978704f32d5c2",
+    "url": "https://raw.githubusercontent.com/bytedance/DWSF/2b3a4dbf5239a43d69cb4e5d090d4c856f7b6b6a/utils/seg.py"
+  },
+  "FIN/block/Decoder.py": {
+    "bytes": 1642,
+    "sha256": "f64aac24ef267a65548c7a5e9fddf1cf6588c6d489a64cc8e03d7dd1425b3fe9",
+    "url": "https://raw.githubusercontent.com/QQiuyp/FIN/f77222ffe9089a5a204e0fd37bd1e33a905be1ed/block/Decoder.py"
+  },
+  "FIN/block/DenseNet.py": {
+    "bytes": 928,
+    "sha256": "57b78adc98497db8772de928b6892879f718886622c4dc238fb262ca585b242b",
+    "url": "https://raw.githubusercontent.com/QQiuyp/FIN/f77222ffe9089a5a204e0fd37bd1e33a905be1ed/block/DenseNet.py"
+  },
+  "FIN/block/Encoder.py": {
+    "bytes": 2104,
+    "sha256": "43bb6a442037ea5b81902cb5bf406230198e983eaeba3dce25c86cda7e5179ee",
+    "url": "https://raw.githubusercontent.com/QQiuyp/FIN/f77222ffe9089a5a204e0fd37bd1e33a905be1ed/block/Encoder.py"
+  },
+  "FIN/block/Haar.py": {
+    "bytes": 1646,
+    "sha256": "e231cbd6d1898a927c2de05f43d041cd1fe9c29f828d29c6213c79091c11886c",
+    "url": "https://raw.githubusercontent.com/QQiuyp/FIN/f77222ffe9089a5a204e0fd37bd1e33a905be1ed/block/Haar.py"
+  },
+  "FIN/block/InnBlock.py": {
+    "bytes": 1739,
+    "sha256": "24f379e1a55f4aa46d02c45fa57f01f8b5bc501c90fdcc514fa980a6594df564",
+    "url": "https://raw.githubusercontent.com/QQiuyp/FIN/f77222ffe9089a5a204e0fd37bd1e33a905be1ed/block/InnBlock.py"
+  },
+  "FIN/experiments/JPEG/FED.pt": {
+    "bytes": 9301007,
+    "sha256": "c4c10216637bb418bdd8cd4bed8f2aef59533802c4668c593d17378802c64c08",
+    "url": "https://raw.githubusercontent.com/QQiuyp/FIN/f77222ffe9089a5a204e0fd37bd1e33a905be1ed/experiments/JPEG/FED.pt"
+  },
+  "FIN/models/Inn.py": {
+    "bytes": 2737,
+    "sha256": "8b68dec088db0a4f95eb8062f1c6c726d35bbfc3fa65da53f7b104c5427845a3",
+    "url": "https://raw.githubusercontent.com/QQiuyp/FIN/f77222ffe9089a5a204e0fd37bd1e33a905be1ed/models/Inn.py"
+  },
+  "FIN/models/encoder_decoder.py": {
+    "bytes": 926,
+    "sha256": "19ffd7f0fce654e7b9d01b0bb88da396ee30530e93425930f452a2fe6c33a017",
+    "url": "https://raw.githubusercontent.com/QQiuyp/FIN/f77222ffe9089a5a204e0fd37bd1e33a905be1ed/models/encoder_decoder.py"
+  },
+  "Hidden/experiments/combined-noise/checkpoints/combined-noise--epoch-400.pyt": {
+    "bytes": 5910291,
+    "sha256": "ef9741110627561a634bf54a9fae82d3c3b8b4621596a5770f5aa8f8a31b532d",
+    "url": "https://raw.githubusercontent.com/ando-khachatryan/HiDDeN/556f76dd0602e4351ed4c19bd2ee87d50ef3c0de/experiments/combined-noise/checkpoints/combined-noise--epoch-400.pyt"
+  },
+  "Hidden/model/conv_bn_relu.py": {
+    "bytes": 548,
+    "sha256": "ef4b93beb3ba3d4ce72ee1a145d5738fb717190b480b74afd3b4e4fbdf44707b",
+    "url": "https://raw.githubusercontent.com/ando-khachatryan/HiDDeN/556f76dd0602e4351ed4c19bd2ee87d50ef3c0de/model/conv_bn_relu.py"
+  },
+  "Hidden/model/decoder.py": {
+    "bytes": 1399,
+    "sha256": "d1326c8fa74ac82dbb96c18b6817693766bf4c9007d3e6ee3e75b665e6ce408e",
+    "url": "https://raw.githubusercontent.com/ando-khachatryan/HiDDeN/556f76dd0602e4351ed4c19bd2ee87d50ef3c0de/model/decoder.py"
+  },
+  "Hidden/model/encoder.py": {
+    "bytes": 1552,
+    "sha256": "ee626a510a74573ccd69bef978e963d234a5f0a8e9e94aaec26690dcd8f42248",
+    "url": "https://raw.githubusercontent.com/ando-khachatryan/HiDDeN/556f76dd0602e4351ed4c19bd2ee87d50ef3c0de/model/encoder.py"
+  },
+  "MaskWM/D_32bits.pth": {
+    "bytes": 253735941,
+    "sha256": "8cd30d6f5f8b40506e2b778b214cb74b9ca7172e0ad7fef6f0fee5605fa07079",
+    "url": "https://huggingface.co/Runyi-Hu/MaskWM/resolve/a4aacf5c9769a25482dc087b39ccd57354c3f030/D_32bits.pth"
+  },
+  "MaskWM/configs/model/D_32bits.yaml": {
+    "bytes": 281,
+    "sha256": "7dd6d82d47ee2398881c1fa93642193ef311c22564e882161cf1e5d66e1cb495",
+    "url": "https://raw.githubusercontent.com/hurunyi/MaskWM/00864624446a57d2cf5d56dab73095ef64c6ade6/configs/model/D_32bits.yaml"
+  },
+  "MaskWM/models/Mask_Model.py": {
+    "bytes": 28516,
+    "sha256": "4d968f833abad16b8d31470ad17bd225f33db6d5296f379da253122ff70451ee",
+    "url": "https://raw.githubusercontent.com/hurunyi/MaskWM/00864624446a57d2cf5d56dab73095ef64c6ade6/models/Mask_Model.py"
+  },
+  "PIMoG/model.py": {
+    "bytes": 8156,
+    "sha256": "ead6c33a3e231fb979c62273e5c9592fca1e40774680245d0a3f07c82a14ae0d",
+    "url": "https://raw.githubusercontent.com/FangHanNUS/PIMoG-An-Effective-Screen-shooting-Noise-Layer-Simulation-for-Deep-Learning-Based-Watermarking-Netw/848864322b364b4becb6f07215a951465f7469d4/model.py"
+  },
+  "PIMoG/models/ScreenShooting/Encoder_Decoder_Model_mask_99.pth": {
+    "bytes": 5174727,
+    "sha256": "51ea24312d9c8d0e16879ac073e241071216c723576d0143e55a116dcd0120f8",
+    "url": "https://raw.githubusercontent.com/FangHanNUS/PIMoG-An-Effective-Screen-shooting-Noise-Layer-Simulation-for-Deep-Learning-Based-Watermarking-Netw/848864322b364b4becb6f07215a951465f7469d4/models/ScreenShooting/Encoder_Decoder_Model_mask_99.pth"
+  },
+  "RobustWide/model.py": {
+    "bytes": 11403,
+    "sha256": "a2b50270e717b2838ade7070b36c30837e9fa64636fd1dfd55ed05027746eae6",
+    "url": "https://raw.githubusercontent.com/hurunyi/Robust-Wide/6a2ee6c991b27f36f2980a7de5c6d7b064c9fa11/model.py"
+  },
+  "RobustWide/wm_model.ckpt": {
+    "bytes": 1783790456,
+    "sha256": "5ace60f79e08b84b4696fb7dbed7d04a7816e1028fe10ecae1f7c842af67cac1",
+    "url": "https://nextcloud.ispras.ru/index.php/s/6PWaxBTBJTA688x/download?path=%2F&files=wm_model.ckpt"
+  },
+  "SepMark/EC_90.pth": {
+    "bytes": 576648099,
+    "tensors_sha256": "bbe6d47f62a1827714f62d5322be28009d9fb9cf211929fccf02eeb61bd9ccd0",
+    "url": "https://nextcloud.ispras.ru/index.php/s/KGwxqaX97QtKP2c/download?path=%2F&files=EC_90.pth"
+  },
+  "SepMark/network/ConvBlock.py": {
+    "bytes": 907,
+    "sha256": "3896126cb16f8c8f22c4a465a81ed3668bc051b64bbb4cb3af82f0abfdd09d76",
+    "url": "https://raw.githubusercontent.com/sh1newu/SepMark/4bf060da5b31abc2d623b6edf8aafcdd2d2f8db1/network/ConvBlock.py"
+  },
+  "SepMark/network/Decoder_U.py": {
+    "bytes": 2591,
+    "sha256": "f0bd42a6eb47b629bf34e8a75394d740677923934cf3691f291a4a32dfca936a",
+    "url": "https://raw.githubusercontent.com/sh1newu/SepMark/4bf060da5b31abc2d623b6edf8aafcdd2d2f8db1/network/Decoder_U.py"
+  },
+  "SepMark/network/Encoder_U.py": {
+    "bytes": 5242,
+    "sha256": "dbc808acf3ba7eb3bfbf37e0fb60a1d51e5c17762d05a2e6c1770ce6ad28fc6b",
+    "url": "https://raw.githubusercontent.com/sh1newu/SepMark/4bf060da5b31abc2d623b6edf8aafcdd2d2f8db1/network/Encoder_U.py"
+  },
+  "SepMark/network/ResBlock.py": {
+    "bytes": 8383,
+    "sha256": "0aa0c0193f064536171a6a64373adca714b22f8a8c5ecbbdc9aa543a83fefeb6",
+    "url": "https://raw.githubusercontent.com/sh1newu/SepMark/4bf060da5b31abc2d623b6edf8aafcdd2d2f8db1/network/ResBlock.py"
+  },
+  "WIBE/src/wibench/image/algorithms/dct_marker/dct_marker.py": {
+    "bytes": 6152,
+    "sha256": "9379cdc3b9b8aeddd1d83e5e0a6584cee093bc073641dba51207de8437ef5c2e",
+    "url": "https://raw.githubusercontent.com/ispras/wibe/e2e3b3c584a393eeacf002d8f6ea15d8ad7a161c/src/wibench/image/algorithms/dct_marker/dct_marker.py"
+  },
+  "WIBE/src/wibench/image/algorithms/dft_circle/dft_circle.py": {
+    "bytes": 4538,
+    "sha256": "b8f8d53a8580479dc73682c080606bac54ed9ac1101f7fe8f167ebb0bdf9960b",
+    "url": "https://raw.githubusercontent.com/ispras/wibe/e2e3b3c584a393eeacf002d8f6ea15d8ad7a161c/src/wibench/image/algorithms/dft_circle/dft_circle.py"
+  },
+  "WIBE/src/wibench/image/algorithms/dwt_svm/dwtsvm_marker.py": {
+    "bytes": 6219,
+    "sha256": "3c1e5606b59720b0fcb0c3b7ac7e2d4bdeb61f533c5f60e35ad9eaa06ca2467d",
+    "url": "https://raw.githubusercontent.com/ispras/wibe/e2e3b3c584a393eeacf002d8f6ea15d8ad7a161c/src/wibench/image/algorithms/dwt_svm/dwtsvm_marker.py"
+  },
+  "WAVES/stega_stamp.onnx": {
+    "bytes": 218974214,
+    "sha256": "369f8134f4e35da9659777f02468f4200c256d14742b9702f2ac28808da675e2",
+    "url": "https://media.githubusercontent.com/media/umd-huang-lab/WAVES/main/decoders/stega_stamp.onnx"
+  },
+  "cat/attenuation.yaml": {
+    "bytes": 179,
+    "sha256": "3b8d415dee0f0a13b4d69ce6ffd872b42563ceaa6243c47f233a4a2a24cb6140",
+    "url": "https://raw.githubusercontent.com/Asatheesh6561/CAT/ab632c162005fc43dd86cd6722080a2c8c8bd25d/configs/attenuation.yaml"
+  },
+  "cat/embedder.yaml": {
+    "bytes": 2324,
+    "sha256": "3b13bf72046f332edd3f9598bd911eda76bfda50cbceedd6fe5a67d8e14d9198",
+    "url": "https://huggingface.co/asatheesh/CAT-Pixelseal-Single-Step/resolve/fdbf0c105e60614f5b9ec2f0921aadd7582a1678/adv_d1_phtrandom_uniform_a0.0_ew0.10/configs/embedder.yaml"
+  },
+  "cat/extractor.yaml": {
+    "bytes": 3169,
+    "sha256": "50db08c3e70140f2add9c6681f4ed04b0034eb32e2253f71b8fcf5867585ed14",
+    "url": "https://huggingface.co/asatheesh/CAT-Pixelseal-Single-Step/resolve/fdbf0c105e60614f5b9ec2f0921aadd7582a1678/adv_d1_phtrandom_uniform_a0.0_ew0.10/configs/extractor.yaml"
+  },
+  "cat/t1.pth": {
+    "bytes": 634743627,
+    "download_sha256": "b6d4800af550bffd8939cb879bc2d6180e9ea7b17d4ca8e32cda6f31163abffe",
+    "tensors_sha256": "f3e897b9612d2435f9c24eb87ec5779e62d237edcdbf5c3aef06272f49578184",
+    "url": "https://huggingface.co/asatheesh/CAT-Pixelseal-Single-Step/resolve/fdbf0c105e60614f5b9ec2f0921aadd7582a1678/adv_d1_phtrandom_uniform_a0.0_ew0.10/checkpoint.pth"
+  },
+  "cat/t2.pth": {
+    "bytes": 632576647,
+    "download_sha256": "9f0c4c372f62a9e9da20338f2698bf501105f51dc0acfedf49ee30df2bc12b34",
+    "tensors_sha256": "05d26834f50da3ae15a02d74d7ccfdbf82daa0a027b8662108f215b28922ffd0",
+    "url": "https://huggingface.co/asatheesh/CAT-Pixelseal-Compositional/resolve/3066f638bbb62de2947f73cfae94f12540f15d65/adv_d2_phtrandom_uniform_a0.0_ew0.10/checkpoint.pth"
+  }
+}

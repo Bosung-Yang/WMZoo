@@ -1,6 +1,6 @@
 # WMZoo
 
-Use one Python API to embed and detect image watermarks across 14 methods.
+Use one Python API to embed and detect image watermarks across 28 models and variants.
 You can watermark an existing image, generate a watermarked image, and measure how distortions affect detection.
 
 [Model catalog and setup](https://github.com/Bosung-Yang/WMZoo#catalog) · [Distortion reference](https://github.com/Bosung-Yang/WMZoo/blob/main/docs/distortions.md) · [한국어](https://github.com/Bosung-Yang/WMZoo/blob/main/README.ko.md)
@@ -13,6 +13,8 @@ WMZoo requires Python 3.10 or newer. The base installation uses only NumPy and l
 python -m pip install wmzoo
 python -m wmzoo
 ```
+
+For the 14 backends that use explicit file downloads, see the [weights guide](https://github.com/Bosung-Yang/WMZoo/blob/main/docs/weights.md).
 
 ## Embed, distort and detect on CPU
 

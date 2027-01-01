@@ -1,4 +1,5 @@
 include README.md README.ko.md
-include docs/distortions.md docs/pypi.md
+include docs/*.md
+include wmzoo/_files.json
 include examples/*.py
 include tests/*.py

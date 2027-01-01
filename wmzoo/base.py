@@ -49,7 +49,7 @@ class WatermarkMethod:
     Both implement detect(img) -> Detection.
 
     Images are uint8 HxWx3 RGB numpy arrays. Messages are bool arrays of length nbits
-    (nbits = 0 for zero-bit schemes such as Tree-Ring).
+    (nbits = 0 for zero-bit schemes such as Tree-Ring and DFT Circle).
     """
 
     name: str = "base"

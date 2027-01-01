@@ -5,6 +5,7 @@ from difflib import get_close_matches
 from typing import Literal
 
 from .base import WatermarkMethod
+from ._resources import METHODS, Resources
 from .posthoc_videoseal import BASELINES, CARD_MODELS
 
 Kind = Literal["posthoc", "generative"]
@@ -28,6 +29,8 @@ _CATALOG = {
         ModelInfo("rivagan", "posthoc", 32, "invisible-watermark", "riva"),
         *(ModelInfo(name, "posthoc", bits, "VideoSeal", "seal") for name, (_, bits) in CARD_MODELS.items()),
         *(ModelInfo(name, "posthoc", spec[-1], "TorchScript", "seal") for name, spec in BASELINES.items()),
+        *(ModelInfo(name, "posthoc", bits, backend, extra)
+          for name, (bits, backend, extra) in METHODS.items()),
         ModelInfo("treering", "generative", 0, "SD", "sd"),
         ModelInfo("gaussian_shading", "generative", 256, "SD", "sd"),
         ModelInfo("guidance_vs", "generative", 256, "SD + VideoSeal", "sd,seal"),
@@ -66,6 +69,21 @@ def load(name: str, *, device: str | None = None, **kwargs) -> WatermarkMethod:
 
             kwargs.setdefault("nbits", info.nbits)
             return InvisibleWatermark(key, **kwargs)
+
+        if key in METHODS:
+            files = Resources(key, kwargs.pop("cache_dir", None))
+            if info.extra == "cat":
+                from .posthoc_cat import PixelSealCAT
+                return PixelSealCAT(files, device=device, **kwargs)
+            if info.extra in ("stamp", "signal"):
+                from .posthoc_cpu import Signal, StegaStamp
+                cls = StegaStamp if info.extra == "stamp" else Signal
+                return cls(files, device=device, **kwargs)
+            if key == "dwsf":
+                from .posthoc_dwsf import DWSF
+                return DWSF(files, device=device, **kwargs)
+            from .posthoc_neural import Neural
+            return Neural(files, device=device, **kwargs)
 
         if info.kind == "posthoc":
             from .posthoc_videoseal import VideoSealFamily

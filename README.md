@@ -1,12 +1,12 @@
 # WMZoo
 
-**One Python API for 14 image watermarking methods.** Embed a message in an existing image with one of 11 post-hoc methods, or watermark an image during generation with one of 3 generative methods. Both workflows use the same `detect()` call.
+**One Python API for 28 image watermarking models and variants.** Choose from 25 post-hoc and 3 generative methods. All use the same `detect()` call.
 
-[한국어](README.ko.md) · [Quick start](#quick-start) · [Distortions](docs/distortions.md) · [Model catalog](#catalog) · [Implementation sources](#implementation-sources) · [Reference results](#reference-results) · [VideoSeal setup](#videoseal-and-torchscript-backends) · [Generation](#generation) · [Test coverage](#test-coverage)
+[한국어](README.ko.md) · [Quick start](#quick-start) · [Download weights](#download-weights) · [Distortions](docs/distortions.md) · [Model catalog](#catalog) · [Implementation sources](#implementation-sources) · [Reference results](#reference-results) · [VideoSeal setup](#videoseal-and-torchscript-backends) · [Generation](#generation) · [Test coverage](#test-coverage)
 
 ## Quick start
 
-Install WMZoo directly from GitHub with Python 3.10+ and Git. The base package requires only NumPy. The second command lists all 14 methods without downloading weights.
+Install WMZoo directly from GitHub with Python 3.10+ and Git. The base package requires only NumPy. The second command lists all 28 entries without downloading weights.
 
 ```bash
 python -m pip install git+https://github.com/Bosung-Yang/WMZoo.git
@@ -77,6 +77,21 @@ print(model.detect(received).bit_accuracy(msg))
 
 From the [cloned repository](#run-the-example-scripts), compare independent trials with `python examples/distort.py rivagan --preset quick`. Each trial starts from the same marked image. See the [distortion reference](docs/distortions.md) for all operations, paper-inspired presets, optional dependencies and simulation limits.
 
+## Download weights
+
+Use `wmzoo.fetch` for the 14 IDs marked `neural`, `cat`, `stamp` or `signal` in the [catalog](#catalog). For example, preview the files for DWSF, download them from the upstream hosts, then load the model.
+
+```bash
+python -m pip install "wmzoo[neural] @ git+https://github.com/Bosung-Yang/WMZoo.git"
+python -m wmzoo.fetch dwsf
+python -m wmzoo.fetch dwsf --download
+python -c "import wmzoo; print(wmzoo.load('dwsf', device='cpu').info())"
+```
+
+The default cache is `~/.cache/wmzoo/weights`. After setup these 14 methods load offline. Review the sources before downloading. Several methods execute Python code from the listed repositories. CAT also needs the [VideoSeal checkout](#videoseal-and-torchscript-backends). See [files, licenses and cache settings](docs/weights.md) for details.
+
+If you have trouble downloading the weights, please [open an issue](https://github.com/Bosung-Yang/WMZoo/issues/new). We’ll help you locate an official source or provide the weights directly if the license permits.
+
 ## Catalog
 
 The [base install](#quick-start) also lets you explore the catalog from Python.
@@ -106,13 +121,27 @@ Replace `riva,attacks` in the [CPU install command](#run-three-methods-on-cpu) w
 | `videoseal` | VideoSeal 1.0 | 256 | VideoSeal card | seal | Official | [arXiv][videoseal-paper] | [Official][videoseal-github] |
 | `pixelseal` | PixelSeal | 256 | VideoSeal card | seal | Official | [arXiv][pixelseal-paper] | [Official][pixelseal-github] |
 | `chunkyseal` | ChunkySeal | 1024 | VideoSeal card | seal | Official | [arXiv][chunkyseal-paper] | [Official][chunkyseal-github] |
+| `pixelseal_cat_t1` | CAT PixelSeal T=1 | 128 | VideoSeal | `cat` | Single step | [Paper](https://arxiv.org/abs/2605.16720) | [Source](https://github.com/Asatheesh6561/CAT/tree/ab632c162005fc43dd86cd6722080a2c8c8bd25d) |
+| `pixelseal_cat_t2` | CAT PixelSeal T=2 | 128 | VideoSeal | `cat` | Compositional | [Paper](https://arxiv.org/abs/2605.16720) | [Source](https://github.com/Asatheesh6561/CAT/tree/ab632c162005fc43dd86cd6722080a2c8c8bd25d) |
+| `maskwm_d32` | MaskWM D | 32 | PyTorch | `neural` | Global message | [Paper](https://arxiv.org/abs/2504.12739) | [Source](https://github.com/hurunyi/MaskWM/tree/00864624446a57d2cf5d56dab73095ef64c6ade6) |
+| `fin_jpeg` | FIN JPEG | 64 | PyTorch | `neural` | JPEG checkpoint | [Paper](https://doi.org/10.1609/aaai.v37i4.25633) | [Source](https://github.com/QQiuyp/FIN/tree/f77222ffe9089a5a204e0fd37bd1e33a905be1ed) |
+| `pimog` | PIMoG ScreenShooting | 30 | PyTorch | `neural` | ScreenShooting | [Paper](https://doi.org/10.1145/3503161.3548049) | [Source](https://github.com/FangHanNUS/PIMoG-An-Effective-Screen-shooting-Noise-Layer-Simulation-for-Deep-Learning-Based-Watermarking-Netw/tree/848864322b364b4becb6f07215a951465f7469d4) |
+| `hidden30` | HiDDeN 30 | 30 | PyTorch | `neural` | Combined noise | [Paper](https://arxiv.org/abs/1807.09937) | [Source](https://github.com/ando-khachatryan/HiDDeN/tree/556f76dd0602e4351ed4c19bd2ee87d50ef3c0de) |
+| `stega_stamp` | StegaStamp ONNX | 100 | ONNX | `stamp` | Raw bits, CPU | [Paper](https://arxiv.org/abs/1904.05343) | [Source](https://github.com/umd-huang-lab/WAVES) |
+| `dwsf` | DWSF | 30 | PyTorch | `neural` | Blind block detection | [Paper](https://arxiv.org/abs/2310.14532) | [Source](https://github.com/bytedance/DWSF/tree/2b3a4dbf5239a43d69cb4e5d090d4c856f7b6b6a) |
+| `sepmark_c128` | SepMark C | 128 | PyTorch | `neural` | Decoder C | [Paper](https://arxiv.org/abs/2305.06321) | [Source](https://github.com/sh1newu/SepMark/tree/4bf060da5b31abc2d623b6edf8aafcdd2d2f8db1) |
+| `robust_wide` | Robust-Wide | 64 | PyTorch | `neural` | 64-bit checkpoint | [Paper](https://arxiv.org/abs/2402.12688) | [Source](https://github.com/hurunyi/Robust-Wide/tree/6a2ee6c991b27f36f2980a7de5c6d7b064c9fa11) |
+| `arwgan` | ARWGAN | 30 | PyTorch | `neural` | 30-bit checkpoint | [Paper](https://doi.org/10.1109/TIM.2023.3285981) | [Source](https://github.com/river-huang/ARWGAN/tree/937a224f49bc98c65138ae9807c7ce28ad387c13) |
+| `dct_marker` | DCT CAISS | 100 | WIBE | `signal` | 256-bit key | [Paper](https://link.springer.com/article/10.1007/s11042-013-1544-3) | [Source](https://github.com/ispras/wibe/tree/e2e3b3c584a393eeacf002d8f6ea15d8ad7a161c/src/wibench/image/algorithms/dct_marker) |
+| `dft_circle` | DFT Circle | 0 | WIBE | `signal` | Score only | [Paper](https://doi.org/10.1117/1.3609010) | [Source](https://github.com/ispras/wibe/tree/e2e3b3c584a393eeacf002d8f6ea15d8ad7a161c/src/wibench/image/algorithms/dft_circle) |
+| `dwt_svm` | DWT-SVM | 512 | WIBE | `signal` | 512-bit key | [Paper](https://doi.org/10.1007/s00521-018-3647-2) | [Source](https://github.com/ispras/wibe/tree/e2e3b3c584a393eeacf002d8f6ea15d8ad7a161c/src/wibench/image/algorithms/dwt_svm) |
 | `treering` | Tree-Ring | 0 | SD reimplementation | sd | Reimplementation | [arXiv][treering-paper] | [Official][treering-github] |
 | `gaussian_shading` | Gaussian Shading | 256 | SD reimplementation, non-ChaCha | sd | Reimplementation | [arXiv][gaussian_shading-paper] | [Official][gaussian_shading-github] |
 | `guidance_vs` | Guidance Watermarking | 256 | SD reimplementation, fast variant with VideoSeal | sd,seal | Reimplementation | [arXiv][guidance_vs-paper] | [Official][guidance_vs-github] |
 
 ### Implementation sources
 
-The notes describe what `wmzoo.load()` uses by default. [Test coverage](#test-coverage) is tracked separately.
+For the 14 explicit-download variants, [the weights guide](docs/weights.md) distinguishes the source of each checkpoint from the model code. The notes below describe what `wmzoo.load()` uses by default. [Test coverage](#test-coverage) is tracked separately.
 
 - **Official** — WMZoo uses the authors’ [VideoSeal code, model cards and checkpoints](https://github.com/facebookresearch/videoseal/tree/f12875a9b5e711e0c6e2dc3a22aca18231ce4a1a) for VideoSeal, PixelSeal and ChunkySeal.
 - **Community export** — WMZoo loads the [community TorchScript exports linked by VideoSeal](https://github.com/facebookresearch/videoseal/blob/f12875a9b5e711e0c6e2dc3a22aca18231ce4a1a/docs/baselines.md#from-the-community). HiDDeN uses a 48-bit replica. The label refers to the exported files. The original weights may come from a different source.
@@ -167,7 +196,7 @@ Detection used 500 Stable Diffusion 2.1 image pairs. PSNR and SSIM used 100 pair
 | Message | A vector of `model.nbits` binary values. Use the loaded model's size if you changed its defaults. |
 | `result.bits` | Decoded bits. Some methods also provide signed evidence in `result.soft`. |
 | `result.bit_accuracy(message)` | Fraction of bits that match the reference message, from 0 to 1. |
-| `result.score` | Tree-Ring's zero-bit detection score. Higher values mean a closer match to the ring pattern. |
+| `result.score` | Detection statistic for Tree-Ring and DFT Circle. Both use `msg=None`. |
 
 VideoSeal adapters process individual images. Use lossless PNGs for a first round trip. Accuracy on one image depends on its content and cannot establish a model ranking or a detection threshold.
 
@@ -214,6 +243,7 @@ Keep the same model and key settings for detection. Methods with matching backbo
 |---|---|
 | DWT-DCT, DWT-DCT-SVD | CPU embedding and detection |
 | RivaGAN, HiDDeN | CPU embedding and detection with pretrained weights |
+| All 14 [explicit-download variants](docs/weights.md) | CPU embedding, detection and JPEG smoke tests. CAT and SepMark used the inference tensors from the published checkpoints. |
 | VideoSeal, PixelSeal, ChunkySeal | Embedding and detection with randomly initialized networks |
 | Tree-Ring, Gaussian Shading, Guidance Watermarking | Generation and detection with a tiny randomly initialized diffusion pipeline and, for Guidance, a randomly initialized VideoSeal decoder |
 | TrustMark, WAM, MBRS, CIN | Loader routing only. Pretrained inference remains unverified. |

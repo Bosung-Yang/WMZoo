@@ -52,10 +52,12 @@ def main():
     marked = model.embed(rgb, msg)
     if args.save_dir:
         args.save_dir.mkdir(parents=True, exist_ok=True)
-        np.save(args.save_dir / f"{args.model}.npy", msg)
+        if msg is not None:
+            np.save(args.save_dir / f"{args.model}.npy", msg)
 
     print(f"{model.name}   {model.nbits} bits   seed={args.seed}")
-    print("trial     size    bit accuracy    distortion")
+    metric = "score" if msg is None else "bit accuracy"
+    print(f"trial     size    {metric:>12}    distortion")
     for i, chain in enumerate(trials):
         label = " > ".join(map(describe, chain))
         received = wmzoo.attack(marked, chain, seed=args.seed)
@@ -63,7 +65,8 @@ def main():
         if args.save_dir:
             Image.fromarray(received).save(args.save_dir / f"{args.model}-{i:03}.png")
         try:
-            score = f"{model.detect(received).bit_accuracy(msg):.2%}"
+            result = model.detect(received)
+            score = f"{result.score:.4f}" if msg is None else f"{result.bit_accuracy(msg):.2%}"
         except ValueError as exc:
             if model.name not in ("dwtdct", "dwtdctsvd", "rivagan") or h*w >= 65536:
                 raise

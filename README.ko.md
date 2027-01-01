@@ -1,17 +1,32 @@
 # WMZoo
 
-**이미지 워터마킹 14가지 방식을 하나의 Python API로 사용합니다.** 기존 이미지에 워터마크를 삽입하는 11가지 방식과 이미지 생성 중에 삽입하는 3가지 방식을 제공합니다. 두 경우 모두 `detect()`로 결과를 확인합니다.
+**이미지 워터마킹 28개 모델과 설정을 하나의 Python API로 사용합니다.** 기존 이미지에 삽입하는 25개와 이미지 생성 중에 삽입하는 3개를 지원합니다. 모두 `detect()`로 판독합니다.
 
-[English](README.md) · [왜곡 시뮬레이션](docs/distortions.md) · [모델별 비트 수와 설치 옵션](#모델-선택하기) · [구현 출처](#구현-출처) · [모델별 결과](#모델별-결과) · [검증 범위](README.md#test-coverage)
+[English](README.md) · [가중치 받기](#가중치-받기) · [왜곡 시뮬레이션](docs/distortions.md) · [모델별 비트 수와 설치 옵션](#모델-선택하기) · [구현 출처](#구현-출처) · [모델별 결과](#모델별-결과) · [검증 범위](README.md#test-coverage)
 
 ## GitHub에서 바로 설치하기
 
-Python 3.10 이상과 Git이 필요합니다. 기본 패키지는 NumPy만 설치합니다. 두 번째 명령으로 가중치를 내려받지 않고 14개 모델의 목록을 확인할 수 있습니다.
+Python 3.10 이상과 Git이 필요합니다. 기본 패키지는 NumPy만 설치합니다. 두 번째 명령으로 가중치를 내려받지 않고 28개 모델의 목록을 확인할 수 있습니다.
 
 ```bash
 python -m pip install git+https://github.com/Bosung-Yang/WMZoo.git
 python -m wmzoo
 ```
+
+## 가중치 받기
+
+설치 옵션이 `neural`, `cat`, `stamp`, `signal`인 14개 설정에는 `wmzoo.fetch`를 사용합니다. DWSF 예제에서 두 번째 명령은 파일별 출처와 크기를 출력합니다. 세 번째 명령은 각 배포처에서 필요한 파일을 받아 무결성을 검사합니다.
+
+```bash
+python -m pip install "wmzoo[neural] @ git+https://github.com/Bosung-Yang/WMZoo.git"
+python -m wmzoo.fetch dwsf
+python -m wmzoo.fetch dwsf --download
+python -c "import wmzoo; print(wmzoo.load('dwsf', device='cpu').info())"
+```
+
+캐시 기본값은 `~/.cache/wmzoo/weights`입니다. 이 14개 설정은 파일을 준비한 뒤 오프라인에서 불러올 수 있습니다. 신뢰할 수 있는 출처인지 확인하세요. 외부 Python 코드가 실행되는 모델도 있습니다. CAT은 [VideoSeal 설치](README.md#videoseal-and-torchscript-backends)가 필요합니다. [모델별 파일과 설정](docs/weights.md)에서 출처, 캐시 변경 방법과 라이선스 안내를 확인하세요.
+
+가중치를 받는 데 문제가 있으면 [이슈를 등록해 주세요](https://github.com/Bosung-Yang/WMZoo/issues/new). 공식 배포처를 찾도록 돕고, 라이선스가 허용하는 경우 가중치를 직접 제공하겠습니다.
 
 ## CPU에서 세 가지 방식 실행하기
 
@@ -104,6 +119,20 @@ for case in wmzoo.attack_preset("quick"):
 | `videoseal` | VideoSeal 1.0 | 256 | `seal` | 공식 구현 | [arXiv][videoseal-paper] | [공식][videoseal-github] |
 | `pixelseal` | PixelSeal | 256 | `seal` | 공식 구현 | [arXiv][pixelseal-paper] | [공식][pixelseal-github] |
 | `chunkyseal` | ChunkySeal | 1024 | `seal` | 공식 구현 | [arXiv][chunkyseal-paper] | [공식][chunkyseal-github] |
+| `pixelseal_cat_t1` | CAT PixelSeal T=1 | 128 | `cat` | 단일 단계 | [논문](https://arxiv.org/abs/2605.16720) | [구현](https://github.com/Asatheesh6561/CAT/tree/ab632c162005fc43dd86cd6722080a2c8c8bd25d) |
+| `pixelseal_cat_t2` | CAT PixelSeal T=2 | 128 | `cat` | 복합 단계 | [논문](https://arxiv.org/abs/2605.16720) | [구현](https://github.com/Asatheesh6561/CAT/tree/ab632c162005fc43dd86cd6722080a2c8c8bd25d) |
+| `maskwm_d32` | MaskWM D | 32 | `neural` | 전역 메시지 | [논문](https://arxiv.org/abs/2504.12739) | [구현](https://github.com/hurunyi/MaskWM/tree/00864624446a57d2cf5d56dab73095ef64c6ade6) |
+| `fin_jpeg` | FIN JPEG | 64 | `neural` | JPEG 체크포인트 | [논문](https://doi.org/10.1609/aaai.v37i4.25633) | [구현](https://github.com/QQiuyp/FIN/tree/f77222ffe9089a5a204e0fd37bd1e33a905be1ed) |
+| `pimog` | PIMoG ScreenShooting | 30 | `neural` | ScreenShooting | [논문](https://doi.org/10.1145/3503161.3548049) | [구현](https://github.com/FangHanNUS/PIMoG-An-Effective-Screen-shooting-Noise-Layer-Simulation-for-Deep-Learning-Based-Watermarking-Netw/tree/848864322b364b4becb6f07215a951465f7469d4) |
+| `hidden30` | HiDDeN 30 | 30 | `neural` | 복합 잡음 학습본 | [논문](https://arxiv.org/abs/1807.09937) | [구현](https://github.com/ando-khachatryan/HiDDeN/tree/556f76dd0602e4351ed4c19bd2ee87d50ef3c0de) |
+| `stega_stamp` | StegaStamp ONNX | 100 | `stamp` | 원시 비트, CPU | [논문](https://arxiv.org/abs/1904.05343) | [구현](https://github.com/umd-huang-lab/WAVES) |
+| `dwsf` | DWSF | 30 | `neural` | 블록 위치 자체 검출 | [논문](https://arxiv.org/abs/2310.14532) | [구현](https://github.com/bytedance/DWSF/tree/2b3a4dbf5239a43d69cb4e5d090d4c856f7b6b6a) |
+| `sepmark_c128` | SepMark C | 128 | `neural` | 디코더 C | [논문](https://arxiv.org/abs/2305.06321) | [구현](https://github.com/sh1newu/SepMark/tree/4bf060da5b31abc2d623b6edf8aafcdd2d2f8db1) |
+| `robust_wide` | Robust-Wide | 64 | `neural` | 64비트 체크포인트 | [논문](https://arxiv.org/abs/2402.12688) | [구현](https://github.com/hurunyi/Robust-Wide/tree/6a2ee6c991b27f36f2980a7de5c6d7b064c9fa11) |
+| `arwgan` | ARWGAN | 30 | `neural` | 30비트 체크포인트 | [논문](https://doi.org/10.1109/TIM.2023.3285981) | [구현](https://github.com/river-huang/ARWGAN/tree/937a224f49bc98c65138ae9807c7ce28ad387c13) |
+| `dct_marker` | DCT CAISS | 100 | `signal` | 256비트 키 | [논문](https://link.springer.com/article/10.1007/s11042-013-1544-3) | [구현](https://github.com/ispras/wibe/tree/e2e3b3c584a393eeacf002d8f6ea15d8ad7a161c/src/wibench/image/algorithms/dct_marker) |
+| `dft_circle` | DFT Circle | 0 | `signal` | 점수 전용 | [논문](https://doi.org/10.1117/1.3609010) | [구현](https://github.com/ispras/wibe/tree/e2e3b3c584a393eeacf002d8f6ea15d8ad7a161c/src/wibench/image/algorithms/dft_circle) |
+| `dwt_svm` | DWT-SVM | 512 | `signal` | 512비트 키 | [논문](https://doi.org/10.1007/s00521-018-3647-2) | [구현](https://github.com/ispras/wibe/tree/e2e3b3c584a393eeacf002d8f6ea15d8ad7a161c/src/wibench/image/algorithms/dwt_svm) |
 | `treering` | Tree-Ring | 0 | `sd` | 재구현 | [arXiv][treering-paper] | [공식][treering-github] |
 | `gaussian_shading` | Gaussian Shading | 256 | `sd` | 재구현 | [arXiv][gaussian_shading-paper] | [공식][gaussian_shading-github] |
 | `guidance_vs` | Guidance Watermarking | 256 | `sd,seal` | 재구현 | [arXiv][guidance_vs-paper] | [공식][guidance_vs-github] |
@@ -183,7 +212,7 @@ print(result.score if message is None else result.bit_accuracy(message))
 
 ## 검증 범위와 라이선스
 
-DWT-DCT, DWT-DCT-SVD, RivaGAN, HiDDeN은 CPU에서 실제 삽입과 검출을 확인했습니다. 나머지 방식은 무작위 초기화 모델이나 로더 수준에서 확인했습니다. [모델별 테스트 내역](README.md#test-coverage)을 참고하세요.
+DWT-DCT, DWT-DCT-SVD, RivaGAN, HiDDeN은 CPU에서 실제 삽입과 검출을 확인했습니다. 또한 `wmzoo.fetch` 대상 14개는 CPU에서 실제 추론 파일 또는 키를 사용해 삽입과 검출을 확인했습니다. CAT과 SepMark는 추론에 쓰이는 텐서를 검증했습니다. [모델별 테스트 내역](README.md#test-coverage)을 참고하세요.
 
 WMZoo 어댑터에는 [MIT 라이선스](LICENSE)가 적용됩니다. 외부 구현과 가중치에는 각각의 이용 조건이 적용됩니다.
 

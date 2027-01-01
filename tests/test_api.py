@@ -83,14 +83,22 @@ class RoundTripTests(unittest.TestCase):
                 self.assertEqual(marked.dtype, np.uint8)
                 self.assertFalse(np.array_equal(marked, image))
                 result = model.detect(marked)
-                self.assertEqual(result.bits.shape, msg.shape)
+                if msg is None:
+                    self.assertIsNone(result.bits)
+                    self.assertTrue(np.isfinite(result.score))
+                else:
+                    self.assertEqual(result.bits.shape, msg.shape)
                 if os.getenv("WMZOO_TEST_ATTACKS"):
                     received = wmzoo.attack(marked, [{"name": "jpeg", "quality": 70},
                                                     {"name": "gaussian_noise", "sigma": 2}], seed=1)
-                    self.assertEqual(model.detect(received).bits.shape, msg.shape)
+                    after = model.detect(received)
+                    if msg is None:
+                        self.assertTrue(np.isfinite(after.score))
+                    else:
+                        self.assertEqual(after.bits.shape, msg.shape)
                 if name in ("dwtdct", "dwtdctsvd", "rivagan"):
                     self.assertGreater(result.bit_accuracy(msg), 0.8)
                 with self.assertRaises(ValueError):
-                    model.embed(image, msg[:-1])
+                    model.embed(image, [1] if msg is None else msg[:-1])
                 with self.assertRaises(ValueError):
                     model.detect(image.astype(float))
